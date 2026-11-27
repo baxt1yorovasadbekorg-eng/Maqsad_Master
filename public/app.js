@@ -49,8 +49,17 @@ async function load(fresh) {
   } finally { $('#refresh').disabled = false; }
 }
 
+function setBrand(b) {
+  if (!b) return;
+  $('#brandSub').textContent = b + ' · reklama kabineti';
+  $('#loginBrand').textContent = b + ' — kirish uchun parolni kiriting';
+  document.title = 'Hisobotchi AI — ' + b;
+}
+fetch('/api/brand').then((r) => r.json()).then((j) => setBrand(j.brand)).catch(() => {});
+
 function render() {
   const { totals: t, days } = data;
+  setBrand(data.brand);
   $('#kpis').innerHTML = [
     ['Jami xarajat', money(t.spend)],
     ['Kunlik byudjet (faol)', t.activeDailyBudget == null ? '—' : money(t.activeDailyBudget)],
@@ -58,7 +67,7 @@ function render() {
     ['Yoqilgan kompaniyalar', new Set(data.ads.filter((a) => a.status === 'active').map((a) => a.campaignId)).size],
   ].map(([k, v]) => `<div class="kpi"><small>${k}</small><b>${v}</b></div>`).join('');
 
-  $('#rangeLabel').textContent = days.length > 1 ? `${dm(days[0])} – ${dm(days.at(-1))}` : dm(days[0]);
+  $('#rangeLabel').textContent = !days.length ? '' : days.length > 1 ? `${dm(days[0])} – ${dm(days.at(-1))}` : dm(days[0]);
   const max = Math.max(...days.map((d) => t.perDay[d] || 0), 1);
   $('#chart').innerHTML = days.map((d) => {
     const v = t.perDay[d] || 0;
