@@ -3,7 +3,7 @@ import http from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { handleApi } from './lib/core.mjs';
+import { handleApi, selfCheck } from './lib/core.mjs';
 
 const PUBLIC = fileURLToPath(new URL('./public/', import.meta.url));
 const PORT = process.env.PORT || 3000;
@@ -24,4 +24,4 @@ http.createServer(async (req, res) => {
     const f = await readFile(join(PUBLIC, rel));
     res.writeHead(200, { 'Content-Type': MIME[extname(rel)] }); res.end(f);
   } catch { res.writeHead(404); res.end('Topilmadi'); }
-}).listen(PORT, () => console.log(`Hisobotchi AI: http://localhost:${PORT}`));
+}).listen(PORT, () => { console.log(`Hisobotchi AI: http://localhost:${PORT}`); selfCheck(); });
