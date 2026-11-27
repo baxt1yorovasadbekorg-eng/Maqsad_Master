@@ -6,6 +6,25 @@ const dm = (d) => d.slice(8, 10) + '.' + d.slice(5, 7);
 const LABEL = { active: 'Yoqilgan', inactive: "O'chiq", deleted: "O'chirilgan" };
 
 let data = null;
+let pw = '';
+try { pw = sessionStorage.getItem('pw') || ''; } catch {}
+
+async function api(path, opts = {}) {
+  const res = await fetch(path, { ...opts, headers: { ...(opts.headers || {}), 'X-Site-Password': pw } });
+  const j = await res.json().catch(() => ({}));
+  if (res.status === 401) { showLogin(Boolean(pw)); throw Object.assign(new Error('Parol kerak'), { silent: true }); }
+  if (!res.ok) throw new Error(j.error || 'Xato');
+  return j;
+}
+
+function showLogin(wrong) {
+  $('#login').hidden = false; $('#loginErr').hidden = !wrong; $('#pw').focus();
+}
+$('#loginForm').addEventListener('submit', (e) => {
+  e.preventDefault(); pw = $('#pw').value;
+  try { sessionStorage.setItem('pw', pw); } catch {}
+  $('#login').hidden = true; load();
+});
 let filter = 'all';
 try { filter = localStorage.getItem('filter') || 'all'; } catch {}
 
@@ -21,14 +40,13 @@ async function load(fresh) {
   if (fresh) q.set('refresh', '1');
   $('#refresh').disabled = true;
   try {
-    const res = await fetch('/api/data?' + q);
-    const j = await res.json();
-    if (!res.ok) throw new Error(j.error || 'Xato');
+    const j = await api('/api/data?' + q);
     data = j; render();
     const b = $('#banner');
     if (j.mode === 'snapshot') { b.className = 'banner'; b.textContent = j.note || "Namuna rejimi: jonli ma'lumot uchun Meta token kerak."; b.hidden = false; }
     else b.hidden = true;
   } catch (e) {
+    if (e.silent) return;
     const b = $('#banner'); b.className = 'banner err'; b.textContent = "Ma'lumot olinmadi: " + e.message; b.hidden = false;
   } finally { $('#refresh').disabled = false; }
 }
@@ -134,11 +152,9 @@ $('#cOk').addEventListener('click', async (e) => {
   const dlg = $('#confirm');
   const btn = $('#cOk'); btn.disabled = true; btn.textContent = 'Bajarilmoqda…';
   try {
-    const res = await fetch(`/api/ads/${dlg.dataset.id}/${dlg.dataset.act}`, {
+    await api(`/api/ads/${dlg.dataset.id}/${dlg.dataset.act}`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ confirm: true }),
     });
-    const j = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(j.error || 'Xato');
     dlg.close();
     toast('Facebookda bajarildi. Hisobot yangilanmoqda…');
     await load(true);
