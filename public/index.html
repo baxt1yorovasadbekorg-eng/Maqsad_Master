@@ -20,6 +20,7 @@
       <option value="custom">📅 O'zim tanlayman…</option>
     </select>
     <span id="customDates" class="custom" hidden><input type="date" id="since" aria-label="Boshlanish sanasi"> – <input type="date" id="until" aria-label="Tugash sanasi"> <button id="applyDates" class="btn">Ko'rsatish</button></span>
+    <button id="launchBtn" class="btn launch" hidden>🚀 Target yoqish</button>
     <button id="refresh" class="btn">Yangilash</button>
   </div>
 </header>
@@ -48,6 +49,34 @@
     <menu>
       <button value="cancel" class="btn ghost">Bekor qilish</button>
       <button id="cOk" value="ok" class="btn"></button>
+    </menu>
+  </form>
+</dialog>
+<dialog id="launchDlg" class="launch-dlg">
+  <form id="launchForm">
+    <h3>🚀 Yangi target yoqish</h3>
+    <label>Shablon guruh <small class="muted">(auditoriya, maqsad va sahifa shundan olinadi)</small>
+      <select id="lTpl" required><option value="">Yuklanmoqda…</option></select>
+    </label>
+    <label>Kreativ video
+      <input id="lVideo" type="file" accept="video/*" required>
+    </label>
+    <video id="lPreview" controls playsinline hidden></video>
+    <label>Reklama nomi <small class="muted">(ixtiyoriy)</small>
+      <input id="lTitle" type="text" maxlength="60" placeholder="Masalan: 6+1 oshxona komplekt">
+    </label>
+    <label>Reklama matni
+      <textarea id="lText" rows="5" required placeholder="Mijoz ko'radigan matn…"></textarea>
+    </label>
+    <label>Kompaniya kunlik byudjeti, $ <small class="muted">(CBO: byudjet kompaniyaga qo'yiladi)</small>
+      <input id="lBudget" type="number" min="1" step="1" required placeholder="10">
+    </label>
+    <p class="muted small">Yangi alohida kompaniya ochiladi. Mavjud kompaniyalarga tegilmaydi.</p>
+    <div id="lProgress" class="lprog" hidden><div class="bar2"><i id="lBar"></i></div><span id="lStep"></span></div>
+    <p id="lErr" class="err" hidden></p>
+    <menu>
+      <button type="button" id="lCancel" class="btn ghost">Bekor qilish</button>
+      <button type="submit" id="lGo" class="btn">Target yoqish</button>
     </menu>
   </form>
 </dialog>

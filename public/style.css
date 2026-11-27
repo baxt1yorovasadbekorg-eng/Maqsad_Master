@@ -74,3 +74,13 @@ menu{display:flex;gap:8px;justify-content:flex-end;padding:0;margin:16px 0 0}
 .gtab.on{background:var(--accent);border-color:var(--accent);color:#fff}.gtab.on small{color:#ffffffcc}
 .gsingle{padding:0 14px 10px;font-size:13px}
 .custom{display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap}
+.btn.launch{background:#ffd166!important;color:#1a1300!important}
+.launch-dlg{width:min(520px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow:auto}
+.launch-dlg form{display:flex;flex-direction:column;gap:12px}
+.launch-dlg label{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:14px}
+.launch-dlg label small{font-weight:400}
+.launch-dlg input,.launch-dlg select,.launch-dlg textarea{font:inherit;font-weight:400;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%}
+.launch-dlg video{width:100%;max-height:260px;border-radius:10px;background:#000}
+.small{font-size:13px;margin:0}
+.lprog{display:flex;flex-direction:column;gap:6px;font-size:13px}
+.bar2{height:8px;background:var(--line);border-radius:99px;overflow:hidden}.bar2 i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}

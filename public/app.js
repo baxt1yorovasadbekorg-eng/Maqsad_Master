@@ -56,7 +56,7 @@ function setBrand(b) {
   $('#loginBrand').textContent = b + ' — kirish uchun parolni kiriting';
   document.title = 'Hisobotchi AI — ' + b;
 }
-fetch('/api/brand').then((r) => r.json()).then((j) => setBrand(j.brand)).catch(() => {});
+fetch('/api/brand').then((r) => r.json()).then((j) => { setBrand(j.brand); $('#launchBtn').hidden = !j.launch; }).catch(() => {});
 
 function render() {
   const { totals: t, days } = data;
@@ -212,3 +212,85 @@ $('#applyDates').addEventListener('click', () => {
 $('#refresh').addEventListener('click', () => load(true));
 setInterval(() => !document.hidden && !$('#confirm').open && load(), 5 * 60_000);
 load();
+
+// ---------- target yoqish ----------
+const LDLG = $('#launchDlg');
+function lStep(text, pct) {
+  $('#lProgress').hidden = false; $('#lStep').textContent = text;
+  if (pct != null) $('#lBar').style.width = pct + '%';
+}
+function lReset(msg) {
+  $('#lGo').disabled = false; $('#lCancel').disabled = false;
+  if (msg) { $('#lErr').textContent = msg; $('#lErr').hidden = false; }
+}
+$('#launchBtn').addEventListener('click', async () => {
+  $('#lErr').hidden = true; $('#lProgress').hidden = true;
+  LDLG.showModal();
+  try {
+    const { templates } = await api('/api/launch/templates');
+    $('#lTpl').innerHTML = templates.length
+      ? '<option value="">— guruh tanlang —</option>' + templates.map((t) =>
+        `<option value="${esc(t.id)}">${esc(t.label)} · ${esc(t.destination)}</option>`).join('')
+      : '<option value="">Yoqilgan guruh yo\'q</option>';
+  } catch (e) { if (!e.silent) lReset(e.message); }
+});
+$('#lCancel').addEventListener('click', () => LDLG.close());
+$('#lVideo').addEventListener('change', () => {
+  const f = $('#lVideo').files[0];
+  const v = $('#lPreview');
+  if (v.src) URL.revokeObjectURL(v.src);
+  if (f) { v.src = URL.createObjectURL(f); v.hidden = false; } else v.hidden = true;
+});
+
+function uploadWithProgress(file) {
+  return new Promise((resolve, reject) => {
+    const x = new XMLHttpRequest();
+    x.open('POST', '/api/launch/video');
+    x.setRequestHeader('X-Site-Password', pw);
+    x.setRequestHeader('X-File-Name', encodeURIComponent(file.name));
+    x.setRequestHeader('Content-Type', 'application/octet-stream');
+    x.upload.onprogress = (e) => e.lengthComputable && lStep(`Video yuklanmoqda… ${Math.round((e.loaded / e.total) * 100)}%`, (e.loaded / e.total) * 50);
+    x.onload = () => {
+      let j = {}; try { j = JSON.parse(x.responseText); } catch {}
+      x.status === 200 ? resolve(j.videoId) : reject(new Error(j.error || 'Video yuklanmadi'));
+    };
+    x.onerror = () => reject(new Error('Internet aloqasi uzildi'));
+    x.send(file);
+  });
+}
+
+$('#launchForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  $('#lErr').hidden = true;
+  const file = $('#lVideo').files[0];
+  const budget = Number($('#lBudget').value);
+  const tplText = $('#lTpl').selectedOptions[0]?.textContent || '';
+  if (!file || !$('#lTpl').value) return lReset('Guruh va videoni tanlang');
+  if (file.size > 300 * 1024 * 1024) return lReset('Video 300 MB dan katta');
+  const ok = confirm('Target yoqilsinmi?\n\nShablon: ' + tplText + '\nKompaniya kunlik byudjeti: ' + budget + ' USD\nVideo: ' + file.name + '\n\nFacebookda darhol yoqiladi va pul sarflana boshlaydi.');
+  if (!ok) return;
+  $('#lGo').disabled = true; $('#lCancel').disabled = true;
+  try {
+    const videoId = await uploadWithProgress(file);
+    for (let i = 0; ; i++) {
+      const s = await api(`/api/launch/video/${videoId}`);
+      if (s.status === 'ready') break;
+      if (s.status === 'error') throw new Error('Facebook videoni qabul qilmadi');
+      if (i > 90) throw new Error('Video juda uzoq qayta ishlanmoqda. Birozdan keyin qayta urinib ko\'ring');
+      lStep('Facebook videoni tayyorlamoqda…', 55 + Math.min(i, 30));
+      await new Promise((r) => setTimeout(r, 4000));
+    }
+    lStep('Kompaniya, guruh va reklama yaratilmoqda…', 90);
+    const r = await api('/api/launch', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ confirm: true, templateAdsetId: $('#lTpl').value, videoId, text: $('#lText').value, title: $('#lTitle').value, dailyBudget: budget }),
+    });
+    lStep('Tayyor! Target Facebookda yoqildi ✓', 100);
+    toast('Target yoqildi. Reklama ID: ' + r.adId);
+    $('#launchForm').reset(); $('#lPreview').hidden = true;
+    setTimeout(() => { LDLG.close(); $('#lProgress').hidden = true; lReset(); }, 1500);
+    await load(true);
+  } catch (err) {
+    lReset(err.silent ? '' : err.message);
+  }
+});
