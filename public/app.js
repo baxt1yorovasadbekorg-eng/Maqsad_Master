@@ -6,6 +6,7 @@ const dm = (d) => d.slice(8, 10) + '.' + d.slice(5, 7);
 const LABEL = { active: 'Yoqilgan', inactive: "O'chiq", deleted: "O'chirilgan" };
 
 let data = null;
+const selectedGroup = {};
 let pw = '';
 try { pw = sessionStorage.getItem('pw') || ''; } catch {}
 
@@ -85,13 +86,30 @@ function render() {
   const html = camps.filter((c) => byCamp.has(c.id)).map((c) => {
     const list = byCamp.get(c.id).sort((a, b) => (b.spend || 0) - (a.spend || 0));
     const budget = c.dailyBudget ?? sumBudgets(list);
+    // guruhlar (ad set): har bir guruh alohida tab
+    const groups = new Map();
+    for (const a of list) {
+      if (!groups.has(a.adsetId)) groups.set(a.adsetId, { id: a.adsetId, name: a.adsetName, budget: a.dailyBudget, spend: 0, ads: [] });
+      const g = groups.get(a.adsetId); g.ads.push(a); g.spend += a.spend || 0;
+    }
+    const gl = [...groups.values()].sort((a, b) => b.spend - a.spend);
+    let sel = selectedGroup[c.id];
+    if (sel !== '__all' && !groups.has(sel)) sel = '__all';
+    const all = { id: '__all', name: 'Hammasi', budget: budget, spend: list.reduce((s, a) => s + (a.spend || 0), 0), ads: list };
+    const g = sel === '__all' ? all : groups.get(sel);
+    const tabs = gl.length > 1 ? `<div class="gtabs" role="tablist">${[all, ...gl].map((x) => `
+      <button class="gtab ${x.id === sel ? 'on' : ''}" data-camp="${esc(c.id)}" data-group="${esc(x.id)}" role="tab" aria-selected="${x.id === sel}">
+        <b>${esc(x.name)}</b><small>${x.ads.length} video · ${money(x.spend)}${x.budget ? ` · kunlik ${money(x.budget)}` : ''}</small>
+      </button>`).join('')}</div>` : '';
     return `<details class="camp" open><summary>
       <span class="cname">${esc(c.name)}</span>
       <span class="badge ${c.status}">${LABEL[c.status]}</span>
-      <span class="muted">${list.length} ta yoqilgan video</span>
+      <span class="muted">${gl.length} ta guruh · ${list.length} ta yoqilgan video</span>
       ${budget ? `<span>Kunlik: <b>${money(budget)}</b></span>` : ''}
       <span class="sum">Sarflandi: <b>${money(c.spend)}</b></span>
-    </summary><div class="grid">${list.map((a) => card(a, days)).join('')}</div></details>`;
+    </summary>${tabs}
+    ${gl.length > 1 ? '' : `<div class="gsingle muted">Guruh: <b>${esc(g.name)}</b>${g.budget ? ` · kunlik ${money(g.budget)}` : ''}</div>`}
+    <div class="grid">${g.ads.map((a) => card(a, days, gl.length > 1 && sel === '__all')).join('')}</div></details>`;
   }).join('');
   $('#campaigns').innerHTML = html || `<div class="card empty">Hozir yoqilgan video yo'q.</div>`;
   $('#updated').textContent = (data.mode === 'live' ? 'Facebookdan olindi: ' : 'Namuna sanasi: ') + new Date(data.generatedAt).toLocaleString('uz-UZ');
@@ -103,7 +121,7 @@ function sumBudgets(list) {
   return s || null;
 }
 
-function card(a, days) {
+function card(a, days, showGroup) {
   const max = Math.max(...days.map((d) => a.perDay[d] || 0), 0.01);
   const spark = days.length > 1 && a.status !== 'deleted'
     ? `<div class="spark" title="Kunlik xarajat">${days.map((d) => `<i style="height:${((a.perDay[d] || 0) / max) * 100}%"></i>`).join('')}</div>` : '';
@@ -119,6 +137,7 @@ function card(a, days) {
     <div class="body">
       <div class="name">${esc(a.name)}</div>
       <div><span class="badge ${a.status}" title="${esc(a.rawStatus)}">${LABEL[a.status]}</span></div>
+      ${showGroup ? `<div class="row muted" title="Guruh">Guruh: ${esc(a.adsetName)}</div>` : ''}
       ${a.status === 'deleted' ? '<div class="row muted">Statistikaga kirmaydi</div>' : `
       <div class="row"><span class="muted">Kunlik byudjet</span><b>${money(a.dailyBudget)}</b></div>
       <div class="row"><span class="muted">Sarflandi</span><b>${money(a.spend)}</b></div>`}
@@ -167,12 +186,29 @@ $('#cOk').addEventListener('click', async (e) => {
 });
 
 // ---------- boshqaruv ----------
+document.addEventListener('click', (e) => {
+  const t = e.target.closest('.gtab');
+  if (!t) return;
+  selectedGroup[t.dataset.camp] = t.dataset.group;
+  render();
+});
 $('#range').addEventListener('change', () => {
   const custom = $('#range').value === 'custom';
   $('#customDates').hidden = !custom;
-  if (!custom) load();
+  if (!custom) return load();
+  // hozirgi davr bilan to'ldiramiz, bugundan keyingi sana tanlanmaydi
+  const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Tashkent' });
+  $('#since').max = today; $('#until').max = today;
+  if (!$('#since').value) $('#since').value = data?.range?.since || today;
+  if (!$('#until').value) $('#until').value = data?.range?.until || today;
+  $('#since').focus();
 });
-['#since', '#until'].forEach((s) => $(s).addEventListener('change', () => $('#since').value && $('#until').value && load()));
+$('#since').addEventListener('change', () => { $('#until').min = $('#since').value; if ($('#until').value < $('#since').value) $('#until').value = $('#since').value; });
+$('#applyDates').addEventListener('click', () => {
+  if (!$('#since').value || !$('#until').value) return toast('Ikkala sanani tanlang');
+  if ($('#until').value < $('#since').value) return toast("Tugash sanasi boshlanishdan oldin bo'lishi mumkin emas");
+  load();
+});
 $('#refresh').addEventListener('click', () => load(true));
 setInterval(() => !document.hidden && !$('#confirm').open && load(), 5 * 60_000);
 load();
