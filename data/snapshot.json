@@ -1,0 +1,456 @@
+{
+ "generatedAt": "2026-11-27T19:55:00Z",
+ "tz": "Asia/Tashkent",
+ "currency": "USD",
+ "range": {
+  "key": "yesterday",
+  "since": "2026-11-26",
+  "until": "2026-11-26"
+ },
+ "days": [
+  "2026-11-26"
+ ],
+ "totals": {
+  "spend": 182.16,
+  "perDay": {
+   "2026-11-26": 182.16
+  },
+  "activeDailyBudget": null,
+  "active": 20,
+  "inactive": 0,
+  "deleted": 0
+ },
+ "campaigns": [
+  {
+   "id": "120253846855420127",
+   "name": "MONO MEBEL SAYT",
+   "status": "active",
+   "rawStatus": "ACTIVE",
+   "dailyBudget": null,
+   "spend": 65.75
+  },
+  {
+   "id": "120253428610000127",
+   "name": "MONO MEBELGA  - TELEGRAM ORQALI YOZISHGA",
+   "status": "active",
+   "rawStatus": "ACTIVE",
+   "dailyBudget": null,
+   "spend": 105.91
+  },
+  {
+   "id": "120253226529750127",
+   "name": "MONO MEBEL - POSESHENIYA",
+   "status": "active",
+   "rawStatus": "ACTIVE",
+   "dailyBudget": null,
+   "spend": 10.5
+  },
+  {
+   "id": "120253730209210127",
+   "name": "MONO MEBEL - DIRECT - CBO — Копия",
+   "status": "inactive",
+   "rawStatus": "PAUSED",
+   "dailyBudget": 50,
+   "spend": 0
+  },
+  {
+   "id": "120253422622430127",
+   "name": "MONO MEBELGA  - TELEGRAM ORQALI YOZISHGA",
+   "status": "inactive",
+   "rawStatus": "PAUSED",
+   "dailyBudget": 30,
+   "spend": 0
+  },
+  {
+   "id": "120253202299090127",
+   "name": "ASH - MONO MEBEL - META FORMS",
+   "status": "inactive",
+   "rawStatus": "PAUSED",
+   "dailyBudget": null,
+   "spend": 0
+  }
+ ],
+ "ads": [
+  {
+   "id": "120253869398570127",
+   "name": "Yotoqxona komplektlari — RAHMAT aksiyasida!",
+   "status": "active",
+   "rawStatus": "ACTIVE",
+   "campaignId": "120253846855420127",
+   "campaignName": "MONO MEBEL SAYT",
+   "adsetId": null,
+   "adsetName": "Yotoqxona komplektlari — RAHMAT aksiyasida!",
+   "dailyBudget": null,
+   "thumb": null,
+   "videoId": null,
+   "spend": 0,
+   "impressions": null,
+   "clicks": null,
+   "perDay": {
+    "2026-11-26": 0
+   }
+  },
+  {
+   "id": "120253869278020127",
+   "name": "Endi navbat yumshoq mebellarga!",
+   "status": "active",
+   "rawStatus": "ACTIVE",
+   "campaignId": "120253428610000127",
+   "campaignName": "MONO MEBELGA  - TELEGRAM ORQALI YOZISHGA",
+   "adsetId": null,
+   "adsetName": "Endi navbat yumshoq mebellarga!",
+   "dailyBudget": null,
+   "thumb": null,
+   "videoId": null,
+   "spend": 0,
+   "impressions": null,
+   "clicks": null,
+   "perDay": {
+    "2026-11-26": 0
+   }
+  },
+  {
+   "id": "120253869286530127",
+   "name": "Yotoqxona komplektlari — RAHMAT aksiyasida!",
+   "status": "active",
+   "rawStatus": "ACTIVE",
+   "campaignId": "120253428610000127",
+   "campaignName": "MONO MEBELGA  - TELEGRAM ORQALI YOZISHGA",
+   "adsetId": null,
+   "adsetName": "Yotoqxona komplektlari — RAHMAT aksiyasida!",
+   "dailyBudget": null,
+   "thumb": null,
+   "videoId": null,
+   "spend": 0,
+   "impressions": null,
+   "clicks": null,
+   "perDay": {
+    "2026-11-26": 0
+   }
+  },
+  {
+   "id": "120253848491390127",
+   "name": "Mijozlarimiz tanlovi",
+   "status": "active",
+   "rawStatus": "ACTIVE",
+   "campaignId": "120253846855420127",
+   "campaignName": "MONO MEBEL SAYT",
+   "adsetId": null,
+   "adsetName": "Mijozlarimiz tanlovi",
+   "dailyBudget": null,
+   "thumb": null,
+   "videoId": null,
+   "spend": 8.05,
+   "impressions": null,
+   "clicks": null,
+   "perDay": {
+    "2026-11-26": 8.05
+   }
+  },
+  {
+   "id": "120253848376620127",
+   "name": "OREX KOLLEKSIYASI! 🤎",
+   "status": "active",
+   "rawStatus": "ACTIVE",
+   "campaignId": "120253846855420127",
+   "campaignName": "MONO MEBEL SAYT",
+   "adsetId": null,
+   "adsetName": "OREX KOLLEKSIYASI! 🤎",
+   "dailyBudget": null,
+   "thumb": null,
+   "videoId": null,
+   "spend": 8.78,
+   "impressions": null,
+   "clicks": null,
+   "perDay": {
+    "2026-11-26": 8.78
+   }
+  },
+  {
+   "id": "120253848608860127",
+   "name": "MEHMONXONANGIZ UCHUN KENG TANLOV",
+   "status": "active",
+   "rawStatus": "ACTIVE",
+   "campaignId": "120253846855420127",
+   "campaignName": "MONO MEBEL SAYT",
+   "adsetId": null,
+   "adsetName": "MEHMONXONANGIZ UCHUN KENG TANLOV",
+   "dailyBudget": null,
+   "thumb": null,
+   "videoId": null,
+   "spend": 8.58,
+   "impressions": null,
+   "clicks": null,
+   "perDay": {
+    "2026-11-26": 8.58
+   }
+  },
+  {
+   "id": "120253848765300127",
+   "name": "yumshoq mebellar atigi 345$ dan boshlanadi!",
+   "status": "active",
+   "rawStatus": "ACTIVE",
+   "campaignId": "120253846855420127",
+   "campaignName": "MONO MEBEL SAYT",
+   "adsetId": null,
+   "adsetName": "yumshoq mebellar atigi 345$ dan boshlanadi!",
+   "dailyBudget": null,
+   "thumb": null,
+   "videoId": null,
+   "spend": 8.42,
+   "impressions": null,
+   "clicks": null,
+   "perDay": {
+    "2026-11-26": 8.42
+   }
+  },
+  {
+   "id": "120253846855440127",
+   "name": "2 KISHILIK KROVATLAR ENDI 299$ DAN! 🛏️",
+   "status": "active",
+   "rawStatus": "ACTIVE",
+   "campaignId": "120253846855420127",
+   "campaignName": "MONO MEBEL SAYT",
+   "adsetId": null,
+   "adsetName": "2 KISHILIK KROVATLAR ENDI 299$ DAN! 🛏️",
+   "dailyBudget": null,
+   "thumb": null,
+   "videoId": null,
+   "spend": 23.34,
+   "impressions": null,
+   "clicks": null,
+   "perDay": {
+    "2026-11-26": 23.34
+   }
+  },
+  {
+   "id": "120253848835710127",
+   "name": "Bolalar mebellari 480 dan boshlanadi!",
+   "status": "active",
+   "rawStatus": "ACTIVE",
+   "campaignId": "120253846855420127",
+   "campaignName": "MONO MEBEL SAYT",
+   "adsetId": null,
+   "adsetName": "Bolalar mebellari 480 dan boshlanadi!",
+   "dailyBudget": null,
+   "thumb": null,
+   "videoId": null,
+   "spend": 4.11,
+   "impressions": null,
+   "clicks": null,
+   "perDay": {
+    "2026-11-26": 4.11
+   }
+  },
+  {
+   "id": "120253849001550127",
+   "name": "BUGUN YUMSHOQ MEBELLAR OBZORI!",
+   "status": "active",
+   "rawStatus": "ACTIVE",
+   "campaignId": "120253846855420127",
+   "campaignName": "MONO MEBEL SAYT",
+   "adsetId": null,
+   "adsetName": "BUGUN YUMSHOQ MEBELLAR OBZORI!",
+   "dailyBudget": null,
+   "thumb": null,
+   "videoId": null,
+   "spend": 4.47,
+   "impressions": null,
+   "clicks": null,
+   "perDay": {
+    "2026-11-26": 4.47
+   }
+  },
+  {
+   "id": "120253584933950127",
+   "name": "YUMSHOQ MEBELLAR OBZORI!",
+   "status": "active",
+   "rawStatus": "ACTIVE",
+   "campaignId": "120253428610000127",
+   "campaignName": "MONO MEBELGA  - TELEGRAM ORQALI YOZISHGA",
+   "adsetId": null,
+   "adsetName": "YUMSHOQ MEBELLAR OBZORI!",
+   "dailyBudget": null,
+   "thumb": null,
+   "videoId": null,
+   "spend": 11.08,
+   "impressions": null,
+   "clicks": null,
+   "perDay": {
+    "2026-11-26": 11.08
+   }
+  },
+  {
+   "id": "120253760536330127",
+   "name": "2 KISHILIK KROVATLAR ENDI 299$ DAN! 🛏️",
+   "status": "active",
+   "rawStatus": "ACTIVE",
+   "campaignId": "120253428610000127",
+   "campaignName": "MONO MEBELGA  - TELEGRAM ORQALI YOZISHGA",
+   "adsetId": null,
+   "adsetName": "2 KISHILIK KROVATLAR ENDI 299$ DAN! 🛏️",
+   "dailyBudget": null,
+   "thumb": null,
+   "videoId": null,
+   "spend": 21.09,
+   "impressions": null,
+   "clicks": null,
+   "perDay": {
+    "2026-11-26": 21.09
+   }
+  },
+  {
+   "id": "120253692710910127",
+   "name": "yumshoq mebellar atigi 345$ dan boshlanadi!",
+   "status": "active",
+   "rawStatus": "ACTIVE",
+   "campaignId": "120253428610000127",
+   "campaignName": "MONO MEBELGA  - TELEGRAM ORQALI YOZISHGA",
+   "adsetId": null,
+   "adsetName": "yumshoq mebellar atigi 345$ dan boshlanadi!",
+   "dailyBudget": null,
+   "thumb": null,
+   "videoId": null,
+   "spend": 10.94,
+   "impressions": null,
+   "clicks": null,
+   "perDay": {
+    "2026-11-26": 10.94
+   }
+  },
+  {
+   "id": "120253760525210127",
+   "name": "MEHMONXONANGIZ UCHUN KENG TANLOV",
+   "status": "active",
+   "rawStatus": "ACTIVE",
+   "campaignId": "120253428610000127",
+   "campaignName": "MONO MEBELGA  - TELEGRAM ORQALI YOZISHGA",
+   "adsetId": null,
+   "adsetName": "MEHMONXONANGIZ UCHUN KENG TANLOV",
+   "dailyBudget": null,
+   "thumb": null,
+   "videoId": null,
+   "spend": 11.75,
+   "impressions": null,
+   "clicks": null,
+   "perDay": {
+    "2026-11-26": 11.75
+   }
+  },
+  {
+   "id": "120253760509400127",
+   "name": "OREX KOLLEKSIYASI — 375 DAN BOSHLANADI! 🤎",
+   "status": "active",
+   "rawStatus": "ACTIVE",
+   "campaignId": "120253428610000127",
+   "campaignName": "MONO MEBELGA  - TELEGRAM ORQALI YOZISHGA",
+   "adsetId": null,
+   "adsetName": "OREX KOLLEKSIYASI — 375 DAN BOSHLANADI! 🤎",
+   "dailyBudget": null,
+   "thumb": null,
+   "videoId": null,
+   "spend": 10.15,
+   "impressions": null,
+   "clicks": null,
+   "perDay": {
+    "2026-11-26": 10.15
+   }
+  },
+  {
+   "id": "120253760531710127",
+   "name": "OREX KOLLEKSIYASI! 🤎",
+   "status": "active",
+   "rawStatus": "ACTIVE",
+   "campaignId": "120253428610000127",
+   "campaignName": "MONO MEBELGA  - TELEGRAM ORQALI YOZISHGA",
+   "adsetId": null,
+   "adsetName": "OREX KOLLEKSIYASI! 🤎",
+   "dailyBudget": null,
+   "thumb": null,
+   "videoId": null,
+   "spend": 14.5,
+   "impressions": null,
+   "clicks": null,
+   "perDay": {
+    "2026-11-26": 14.5
+   }
+  },
+  {
+   "id": "120253760194640127",
+   "name": "“RAHMAT” AKSIYASI",
+   "status": "active",
+   "rawStatus": "ACTIVE",
+   "campaignId": "120253226529750127",
+   "campaignName": "MONO MEBEL - POSESHENIYA",
+   "adsetId": null,
+   "adsetName": "“RAHMAT” AKSIYASI",
+   "dailyBudget": null,
+   "thumb": null,
+   "videoId": null,
+   "spend": 10.5,
+   "impressions": null,
+   "clicks": null,
+   "perDay": {
+    "2026-11-26": 10.5
+   }
+  },
+  {
+   "id": "120253692728230127",
+   "name": "Yotoqxona kolleksiyalarimiz",
+   "status": "active",
+   "rawStatus": "ACTIVE",
+   "campaignId": "120253428610000127",
+   "campaignName": "MONO MEBELGA  - TELEGRAM ORQALI YOZISHGA",
+   "adsetId": null,
+   "adsetName": "Yotoqxona kolleksiyalarimiz",
+   "dailyBudget": null,
+   "thumb": null,
+   "videoId": null,
+   "spend": 4.93,
+   "impressions": null,
+   "clicks": null,
+   "perDay": {
+    "2026-11-26": 4.93
+   }
+  },
+  {
+   "id": "120253428610050127",
+   "name": "Bolalar mebellari 480 dan boshlanadi!",
+   "status": "active",
+   "rawStatus": "ACTIVE",
+   "campaignId": "120253428610000127",
+   "campaignName": "MONO MEBELGA  - TELEGRAM ORQALI YOZISHGA",
+   "adsetId": null,
+   "adsetName": "Bolalar mebellari 480 dan boshlanadi!",
+   "dailyBudget": null,
+   "thumb": null,
+   "videoId": null,
+   "spend": 10.98,
+   "impressions": null,
+   "clicks": null,
+   "perDay": {
+    "2026-11-26": 10.98
+   }
+  },
+  {
+   "id": "120253692650250127",
+   "name": "Mijozlarimiz tanlovi",
+   "status": "active",
+   "rawStatus": "ACTIVE",
+   "campaignId": "120253428610000127",
+   "campaignName": "MONO MEBELGA  - TELEGRAM ORQALI YOZISHGA",
+   "adsetId": null,
+   "adsetName": "Mijozlarimiz tanlovi",
+   "dailyBudget": null,
+   "thumb": null,
+   "videoId": null,
+   "spend": 10.49,
+   "impressions": null,
+   "clicks": null,
+   "perDay": {
+    "2026-11-26": 10.49
+   }
+  }
+ ],
+ "note": "Namuna: kecha (26.11) holati, 20 ta reklama. Jonli ma'lumot uchun META_ACCESS_TOKEN o'rnating."
+}

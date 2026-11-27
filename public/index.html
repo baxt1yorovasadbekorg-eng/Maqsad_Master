@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hisobotchi AI</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="logo">AI</span><div><b>Hisobotchi AI</b><small>Mono Mebel · reklama kabineti</small></div></div>
+  <div class="controls">
+    <select id="range" aria-label="Davr">
+      <option value="today">Bugun</option>
+      <option value="yesterday">Kecha</option>
+      <option value="last_7d" selected>Oxirgi 7 kun</option>
+      <option value="last_14d">Oxirgi 14 kun</option>
+      <option value="last_30d">Oxirgi 30 kun</option>
+      <option value="this_month">Shu oy</option>
+      <option value="custom">Tanlash…</option>
+    </select>
+    <span id="customDates" hidden><input type="date" id="since"> – <input type="date" id="until"></span>
+    <button id="refresh" class="btn">Yangilash</button>
+  </div>
+</header>
+
+<div id="banner" class="banner" hidden></div>
+
+<main>
+  <section class="kpis" id="kpis"></section>
+  <section class="card chart-card">
+    <div class="card-head"><h2>Kunlik xarajat</h2><span id="rangeLabel" class="muted"></span></div>
+    <div id="chart" class="chart"></div>
+  </section>
+
+  <div class="filters" id="filters" role="tablist">
+    <button data-f="all" class="chip on">Hammasi</button>
+    <button data-f="active" class="chip">Yoqilgan</button>
+    <button data-f="inactive" class="chip">O'chiq (pauza)</button>
+    <button data-f="deleted" class="chip">O'chirilgan</button>
+  </div>
+
+  <div id="campaigns"></div>
+  <p id="updated" class="muted foot"></p>
+</main>
+
+<dialog id="confirm">
+  <form method="dialog">
+    <h3 id="cTitle"></h3>
+    <div class="c-ad"><img id="cImg" alt=""><div><b id="cName"></b><small id="cCamp" class="muted"></small></div></div>
+    <p id="cText"></p>
+    <p id="cErr" class="err" hidden></p>
+    <menu>
+      <button value="cancel" class="btn ghost">Bekor qilish</button>
+      <button id="cOk" value="ok" class="btn"></button>
+    </menu>
+  </form>
+</dialog>
+<div id="toast" class="toast" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>

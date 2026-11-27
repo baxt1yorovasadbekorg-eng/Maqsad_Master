@@ -1,0 +1,166 @@
+'use strict';
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const money = (v) => (v == null ? '—' : '$' + Number(v).toFixed(2));
+const dm = (d) => d.slice(8, 10) + '.' + d.slice(5, 7);
+const LABEL = { active: 'Yoqilgan', inactive: "O'chiq", deleted: "O'chirilgan" };
+
+let data = null;
+let filter = 'all';
+try { filter = localStorage.getItem('filter') || 'all'; } catch {}
+
+function toast(msg) {
+  const t = $('#toast'); t.textContent = msg; t.hidden = false;
+  clearTimeout(toast.t); toast.t = setTimeout(() => (t.hidden = true), 3500);
+}
+
+async function load(fresh) {
+  const r = $('#range').value;
+  const q = new URLSearchParams({ range: r });
+  if (r === 'custom') { q.set('since', $('#since').value); q.set('until', $('#until').value); }
+  if (fresh) q.set('refresh', '1');
+  $('#refresh').disabled = true;
+  try {
+    const res = await fetch('/api/data?' + q);
+    const j = await res.json();
+    if (!res.ok) throw new Error(j.error || 'Xato');
+    data = j; render();
+    const b = $('#banner');
+    if (j.mode === 'snapshot') { b.className = 'banner'; b.textContent = j.note || "Namuna rejimi: jonli ma'lumot uchun Meta token kerak."; b.hidden = false; }
+    else b.hidden = true;
+  } catch (e) {
+    const b = $('#banner'); b.className = 'banner err'; b.textContent = "Ma'lumot olinmadi: " + e.message; b.hidden = false;
+  } finally { $('#refresh').disabled = false; }
+}
+
+function render() {
+  const { totals: t, days } = data;
+  $('#kpis').innerHTML = [
+    ['Jami xarajat', money(t.spend)],
+    ['Kunlik byudjet (faol)', t.activeDailyBudget == null ? '—' : money(t.activeDailyBudget)],
+    ['Yoqilgan videolar', t.active],
+    ["O'chiq videolar", t.inactive],
+    ["O'chirilgan", t.deleted],
+  ].map(([k, v]) => `<div class="kpi"><small>${k}</small><b>${v}</b></div>`).join('');
+
+  $('#rangeLabel').textContent = days.length > 1 ? `${dm(days[0])} – ${dm(days.at(-1))}` : dm(days[0]);
+  const max = Math.max(...days.map((d) => t.perDay[d] || 0), 1);
+  $('#chart').innerHTML = days.map((d) => {
+    const v = t.perDay[d] || 0;
+    return `<div class="bar" title="${dm(d)}: ${money(v)}"><em>${v ? '$' + Math.round(v) : ''}</em><i style="height:${(v / max) * 100}%"></i><span>${dm(d)}</span></div>`;
+  }).join('');
+
+  const counts = { all: data.ads.length, active: t.active, inactive: t.inactive, deleted: t.deleted };
+  document.querySelectorAll('#filters .chip').forEach((c) => {
+    c.classList.toggle('on', c.dataset.f === filter);
+    c.innerHTML = c.textContent.replace(/\s*\d+$/, '') + `<span class="n">${counts[c.dataset.f]}</span>`;
+  });
+
+  const ads = data.ads.filter((a) => (filter === 'all' ? a.status !== 'deleted' : a.status === filter));
+  const byCamp = new Map();
+  for (const a of ads) { if (!byCamp.has(a.campaignId)) byCamp.set(a.campaignId, []); byCamp.get(a.campaignId).push(a); }
+  const camps = [...data.campaigns];
+  for (const [id, list] of byCamp) if (!camps.find((c) => c.id === id)) camps.push({ id, name: list[0].campaignName, status: 'deleted', spend: null });
+  camps.sort((a, b) => (a.status === 'active' ? 0 : 1) - (b.status === 'active' ? 0 : 1) || (b.spend || 0) - (a.spend || 0));
+
+  const html = camps.filter((c) => byCamp.has(c.id)).map((c) => {
+    const list = byCamp.get(c.id).sort((a, b) => (b.spend || 0) - (a.spend || 0));
+    const budget = c.dailyBudget ?? sumBudgets(list);
+    return `<details class="camp" open><summary>
+      <span class="cname">${esc(c.name)}</span>
+      <span class="badge ${c.status}">${LABEL[c.status]}</span>
+      <span class="muted">${list.length} ta video</span>
+      ${budget ? `<span>Kunlik: <b>${money(budget)}</b></span>` : ''}
+      <span class="sum">Sarflandi: <b>${money(c.spend)}</b></span>
+    </summary><div class="grid">${list.map((a) => card(a, days)).join('')}</div></details>`;
+  }).join('');
+  $('#campaigns').innerHTML = html || `<div class="card empty">Bu bo'limda video yo'q.</div>`;
+  $('#updated').textContent = (data.mode === 'live' ? 'Facebookdan olindi: ' : 'Namuna sanasi: ') + new Date(data.generatedAt).toLocaleString('uz-UZ');
+}
+
+function sumBudgets(list) {
+  const seen = new Set(); let s = 0;
+  for (const a of list) if (a.status === 'active' && a.dailyBudget && !seen.has(a.adsetId)) { seen.add(a.adsetId); s += a.dailyBudget; }
+  return s || null;
+}
+
+function card(a, days) {
+  const max = Math.max(...days.map((d) => a.perDay[d] || 0), 0.01);
+  const spark = days.length > 1 && a.status !== 'deleted'
+    ? `<div class="spark" title="Kunlik xarajat">${days.map((d) => `<i style="height:${((a.perDay[d] || 0) / max) * 100}%"></i>`).join('')}</div>` : '';
+  const can = data.canEdit && a.status !== 'deleted';
+  const acts = can ? `<div class="acts">
+      ${a.status === 'active'
+        ? `<button class="btn ghost" data-act="pause" data-id="${a.id}">O'chirish</button>`
+        : `<button class="btn" data-act="activate" data-id="${a.id}">Yoqish</button>`}
+      <button class="btn danger" data-act="delete" data-id="${a.id}" title="Butunlay o'chirish">🗑</button>
+    </div>` : '';
+  return `<article class="ad ${a.status}">
+    <div class="thumb">${a.thumb ? `<img src="${esc(a.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : '<span class="noimg">Video</span>'}<span class="play"></span></div>
+    <div class="body">
+      <div class="name">${esc(a.name)}</div>
+      <div><span class="badge ${a.status}" title="${esc(a.rawStatus)}">${LABEL[a.status]}</span></div>
+      ${a.status === 'deleted' ? '<div class="row muted">Statistikaga kirmaydi</div>' : `
+      <div class="row"><span class="muted">Kunlik byudjet</span><b>${money(a.dailyBudget)}</b></div>
+      <div class="row"><span class="muted">Sarflandi</span><b>${money(a.spend)}</b></div>`}
+      ${spark}${acts}
+    </div></article>`;
+}
+
+// ---------- tasdiqlash oynasi ----------
+const TEXT = {
+  activate: ['Videoni yoqasizmi?', 'Yoqish', 'btn', "Bu video Facebookda ham darhol yoqiladi va pul sarflana boshlaydi."],
+  pause: ["Videoni o'chirasizmi?", "O'chirish", 'btn', "Bu video Facebookda ham darhol to'xtatiladi (pauza). Keyin qayta yoqish mumkin."],
+  delete: ["Videoni butunlay o'chirasizmi?", "Ha, o'chirish", 'btn danger', "Video Facebookdan butunlay o'chiriladi va hisobotda ko'rinmaydi. Buni QAYTARIB BO'LMAYDI."],
+};
+
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-act]');
+  if (!b) return;
+  const ad = data.ads.find((x) => x.id === b.dataset.id);
+  const [title, ok, cls, text] = TEXT[b.dataset.act];
+  $('#cTitle').textContent = title; $('#cText').textContent = text;
+  $('#cName').textContent = ad.name; $('#cCamp').textContent = ad.campaignName;
+  $('#cImg').src = ad.thumb || ''; $('#cImg').hidden = !ad.thumb;
+  $('#cOk').textContent = ok; $('#cOk').className = cls; $('#cOk').disabled = false;
+  $('#cErr').hidden = true;
+  const dlg = $('#confirm');
+  dlg.dataset.id = ad.id; dlg.dataset.act = b.dataset.act;
+  dlg.showModal();
+});
+
+$('#cOk').addEventListener('click', async (e) => {
+  e.preventDefault();
+  const dlg = $('#confirm');
+  const btn = $('#cOk'); btn.disabled = true; btn.textContent = 'Bajarilmoqda…';
+  try {
+    const res = await fetch(`/api/ads/${dlg.dataset.id}/${dlg.dataset.act}`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ confirm: true }),
+    });
+    const j = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(j.error || 'Xato');
+    dlg.close();
+    toast('Facebookda bajarildi. Hisobot yangilanmoqda…');
+    await load(true);
+    toast('Hisobot yangilandi ✓');
+  } catch (err) {
+    $('#cErr').textContent = err.message; $('#cErr').hidden = false;
+    btn.disabled = false; btn.textContent = TEXT[dlg.dataset.act][1];
+  }
+});
+
+// ---------- boshqaruv ----------
+$('#filters').addEventListener('click', (e) => {
+  const c = e.target.closest('.chip'); if (!c) return;
+  filter = c.dataset.f; try { localStorage.setItem('filter', filter); } catch {}
+  render();
+});
+$('#range').addEventListener('change', () => {
+  const custom = $('#range').value === 'custom';
+  $('#customDates').hidden = !custom;
+  if (!custom) load();
+});
+['#since', '#until'].forEach((s) => $(s).addEventListener('change', () => $('#since').value && $('#until').value && load()));
+$('#refresh').addEventListener('click', () => load(true));
+setInterval(() => !document.hidden && !$('#confirm').open && load(), 5 * 60_000);
+load();
