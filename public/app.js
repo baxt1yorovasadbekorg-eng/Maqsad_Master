@@ -25,8 +25,6 @@ $('#loginForm').addEventListener('submit', (e) => {
   try { sessionStorage.setItem('pw', pw); } catch {}
   $('#login').hidden = true; load();
 });
-let filter = 'all';
-try { filter = localStorage.getItem('filter') || 'all'; } catch {}
 
 function toast(msg) {
   const t = $('#toast'); t.textContent = msg; t.hidden = false;
@@ -57,8 +55,7 @@ function render() {
     ['Jami xarajat', money(t.spend)],
     ['Kunlik byudjet (faol)', t.activeDailyBudget == null ? '—' : money(t.activeDailyBudget)],
     ['Yoqilgan videolar', t.active],
-    ["O'chiq videolar", t.inactive],
-    ["O'chirilgan", t.deleted],
+    ['Yoqilgan kompaniyalar', new Set(data.ads.filter((a) => a.status === 'active').map((a) => a.campaignId)).size],
   ].map(([k, v]) => `<div class="kpi"><small>${k}</small><b>${v}</b></div>`).join('');
 
   $('#rangeLabel').textContent = days.length > 1 ? `${dm(days[0])} – ${dm(days.at(-1))}` : dm(days[0]);
@@ -68,13 +65,8 @@ function render() {
     return `<div class="bar" title="${dm(d)}: ${money(v)}"><em>${v ? '$' + Math.round(v) : ''}</em><i style="height:${(v / max) * 100}%"></i><span>${dm(d)}</span></div>`;
   }).join('');
 
-  const counts = { all: data.ads.length, active: t.active, inactive: t.inactive, deleted: t.deleted };
-  document.querySelectorAll('#filters .chip').forEach((c) => {
-    c.classList.toggle('on', c.dataset.f === filter);
-    c.innerHTML = c.textContent.replace(/\s*\d+$/, '') + `<span class="n">${counts[c.dataset.f]}</span>`;
-  });
-
-  const ads = data.ads.filter((a) => (filter === 'all' ? a.status !== 'deleted' : a.status === filter));
+  // faqat Facebookda hozir yoqilgan (ACTIVE) videolar ko'rsatiladi
+  const ads = data.ads.filter((a) => a.status === 'active');
   const byCamp = new Map();
   for (const a of ads) { if (!byCamp.has(a.campaignId)) byCamp.set(a.campaignId, []); byCamp.get(a.campaignId).push(a); }
   const camps = [...data.campaigns];
@@ -87,12 +79,12 @@ function render() {
     return `<details class="camp" open><summary>
       <span class="cname">${esc(c.name)}</span>
       <span class="badge ${c.status}">${LABEL[c.status]}</span>
-      <span class="muted">${list.length} ta video</span>
+      <span class="muted">${list.length} ta yoqilgan video</span>
       ${budget ? `<span>Kunlik: <b>${money(budget)}</b></span>` : ''}
       <span class="sum">Sarflandi: <b>${money(c.spend)}</b></span>
     </summary><div class="grid">${list.map((a) => card(a, days)).join('')}</div></details>`;
   }).join('');
-  $('#campaigns').innerHTML = html || `<div class="card empty">Bu bo'limda video yo'q.</div>`;
+  $('#campaigns').innerHTML = html || `<div class="card empty">Hozir yoqilgan video yo'q.</div>`;
   $('#updated').textContent = (data.mode === 'live' ? 'Facebookdan olindi: ' : 'Namuna sanasi: ') + new Date(data.generatedAt).toLocaleString('uz-UZ');
 }
 
@@ -166,11 +158,6 @@ $('#cOk').addEventListener('click', async (e) => {
 });
 
 // ---------- boshqaruv ----------
-$('#filters').addEventListener('click', (e) => {
-  const c = e.target.closest('.chip'); if (!c) return;
-  filter = c.dataset.f; try { localStorage.setItem('filter', filter); } catch {}
-  render();
-});
 $('#range').addEventListener('change', () => {
   const custom = $('#range').value === 'custom';
   $('#customDates').hidden = !custom;

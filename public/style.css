@@ -67,3 +67,4 @@ menu{display:flex;gap:8px;justify-content:flex-end;padding:0;margin:16px 0 0}
 .login h3{margin:4px 0 0}.login input{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;background:var(--bg);color:var(--ink)}
 .login .btn{width:100%}.logo.big{width:56px;height:56px;font-size:20px;background:var(--accent);color:#fff}
 [hidden]{display:none!important}
+.section-title{margin:18px 0 10px;font-size:18px}
