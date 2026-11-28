@@ -62,6 +62,7 @@ async function load(fresh) {
     const j = await api('/api/data?' + q);
     locked(false);
     data = j; render();
+    window.showFunnel?.(me, api);
     const b = $('#banner');
     if (j.mode === 'snapshot') { b.className = 'banner'; b.textContent = j.note || "Namuna rejimi: jonli ma'lumot uchun Meta token kerak."; b.hidden = false; }
     else b.hidden = true;
