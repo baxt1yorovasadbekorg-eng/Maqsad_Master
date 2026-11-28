@@ -19,6 +19,10 @@ const ICON = {
 };
 
 let data = null;
+let brandInfo = {};
+let me = null; // faqat to'lov tizimi yoqilgan saytda to'ldiriladi
+const can = (p) => !me || me.perms[p];
+const hasMoney = () => can('money');
 const selectedGroup = {};
 let pw = '';
 try { pw = sessionStorage.getItem('pw') || ''; } catch {}
@@ -27,7 +31,7 @@ async function api(path, opts = {}) {
   const res = await fetch(path, { ...opts, headers: { ...(opts.headers || {}), 'X-Site-Password': pw } });
   const j = await res.json().catch(() => ({}));
   if (res.status === 401) { showLogin(Boolean(pw)); throw Object.assign(new Error('Parol kerak'), { silent: true }); }
-  if (!res.ok) throw new Error(j.error || 'Xato');
+  if (!res.ok) throw Object.assign(new Error(j.error || 'Xato'), { needTariff: j.needTariff });
   return j;
 }
 
@@ -53,13 +57,17 @@ async function load(fresh) {
   if (fresh) q.set('refresh', '1');
   $('#refresh').disabled = true;
   try {
+    await brandReady;
+    if (brandInfo.billing) await refreshMe();
     const j = await api('/api/data?' + q);
+    locked(false);
     data = j; render();
     const b = $('#banner');
     if (j.mode === 'snapshot') { b.className = 'banner'; b.textContent = j.note || "Namuna rejimi: jonli ma'lumot uchun Meta token kerak."; b.hidden = false; }
     else b.hidden = true;
   } catch (e) {
     if (e.silent) return;
+    if (e.needTariff) { data = null; locked(true); $('#banner').hidden = true; return; }
     const b = $('#banner'); b.className = 'banner err'; b.textContent = "Ma'lumot olinmadi: " + e.message; b.hidden = false;
   } finally { $('#refresh').disabled = false; }
 }
@@ -71,7 +79,14 @@ function setBrand(b) {
   $('#heroTitle').textContent = b + ' — reklama hisoboti';
   document.title = 'Hisobotchi AI — ' + b;
 }
-fetch('/api/brand').then((r) => r.json()).then((j) => { if (!data) setBrand(j.brand); $('#launchBtn').hidden = !j.launch; }).catch(() => {});
+const brandReady = fetch('/api/brand').then((r) => r.json()).then((j) => {
+  brandInfo = j; if (!data) setBrand(j.brand);
+  if (!j.billing) $('#launchBtn').hidden = !j.launch;
+  else if (!j.billing.started) {
+    $('#loginNotice').textContent = `📢 ${dateUz(j.billing.startDate)}dan to'lov tizimi joriy etiladi. Tariflar: ${j.billing.tariffs.map((t) => `${t.name} ${som(t.price)}`).join(', ')}`;
+    $('#loginNotice').hidden = false;
+  }
+}).catch(() => {});
 
 function rangeText() {
   if (!data?.days?.length) return RANGE_LABEL[data?.range?.key] || '';
@@ -110,7 +125,7 @@ function render() {
     ['budget', 'Kunlik byudjet (faol)', t.activeDailyBudget == null ? '—' : money(t.activeDailyBudget)],
     ['video', 'Yoqilgan videolar', activeAds],
     ['camp', 'Yoqilgan kompaniyalar', camps.length],
-  ].map(([ic, k, v]) => `<div class="kpi"><span class="ic">${ICON[ic]}</span><div style="min-width:0"><small>${k}</small><b>${v}</b></div></div>`).join('');
+  ].filter(([ic]) => hasMoney() || !['spend', 'budget'].includes(ic)).map(([ic, k, v]) => `<div class="kpi"><span class="ic">${ICON[ic]}</span><div style="min-width:0"><small>${k}</small><b>${v}</b></div></div>`).join('');
 
   const cpr = (n) => (n ? money(t.spend / n) : '—');
   const resCards = [
@@ -122,6 +137,8 @@ function render() {
   $('#results').innerHTML = resCards.map(([ic, k, v]) => `<div class="kpi res"><span class="ic">${ICON[ic]}</span><div style="min-width:0"><small>${k}</small><b>${num(v || 0)}</b></div></div>`).join('');
   $('#results').hidden = !resCards.length || data.mode !== 'live';
   $('#rangeLabel').textContent = days.length ? rangeText() : '';
+  document.querySelector('.chart-card').hidden = !hasMoney();
+  document.querySelector('.dl').hidden = !hasMoney();
   const vals = days.map((d) => t.perDay[d] || 0);
   const max = Math.max(...vals, 1);
   const avg = vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : 0;
@@ -138,13 +155,13 @@ function render() {
     const multi = c.groups.length > 1;
     const tabs = multi ? `<div class="gtabs" role="tablist">${[all, ...c.groups].map((x) => `
       <button class="gtab ${x.id === sel ? 'on' : ''}" data-camp="${esc(c.id)}" data-group="${esc(x.id)}" role="tab" aria-selected="${x.id === sel}">
-        <b>${esc(x.name)}</b><small>${x.ads.length} video · ${money(x.spend)}${x.budget ? ` · kunlik ${money(x.budget)}` : ''}</small>
+        <b>${esc(x.name)}</b><small>${x.ads.length} video${hasMoney() ? ` · ${money(x.spend)}` : ''}${x.budget ? ` · kunlik ${money(x.budget)}` : ''}</small>
       </button>`).join('')}</div>` : '';
     return `<details class="camp" open><summary>
       <span class="cname">${esc(c.name)}</span>
       <span class="stat"><small>Guruh / video</small><b>${c.groups.length} / ${c.ads.length}</b></span>
       ${c.budget ? `<span class="stat"><small>Kunlik byudjet</small><b>${money(c.budget)}</b></span>` : ''}
-      <span class="stat"><small>Sarflandi</small><b>${money(c.spend)}</b></span>
+      ${hasMoney() ? `<span class="stat"><small>Sarflandi</small><b>${money(c.spend)}</b></span>` : ''}
       ${c.result ? `<span class="stat res"><small>${esc(c.result.label)}${c.result.cost != null ? ' · ' + money(c.result.cost) : ''}</small><b>${num(Math.round(c.result.value))}</b></span>` : ''}
       ${c.leads && !/Lid/.test(c.result?.label || '') ? `<span class="stat"><small>Lidlar</small><b>${num(c.leads)}</b></span>` : ''}
       <svg class="chev" viewBox="0 0 24 24" width="20" height="20"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
@@ -152,6 +169,7 @@ function render() {
     ${multi ? '' : `<div class="gsingle muted">Guruh: <b>${esc(g.name)}</b>${g.budget ? ` · kunlik ${money(g.budget)}` : ''}</div>`}
     <div class="grid">${g.ads.map((a) => card(a, days, multi && sel === '__all')).join('')}</div></details>`;
   }).join('') || `<div class="card empty">Hozir yoqilgan video yo'q.</div>`;
+  renderOff();
   $('#updated').textContent = (data.mode === 'live' ? 'Facebookdan olindi: ' : 'Namuna sanasi: ') + new Date(data.generatedAt).toLocaleString('uz-UZ');
 }
 
@@ -159,20 +177,20 @@ function card(a, days, showGroup) {
   const max = Math.max(...days.map((d) => a.perDay[d] || 0), 0.01);
   const spark = days.length > 1
     ? `<div class="spark" title="Kunlik xarajat">${days.map((d) => `<i style="height:${((a.perDay[d] || 0) / max) * 100}%"></i>`).join('')}</div>` : '';
-  const acts = data.canEdit ? `<div class="acts">
+  const acts = data.canEdit && can('pause') ? `<div class="acts">
       <button class="btn ghost" data-act="pause" data-id="${a.id}">O'chirish</button>
-      <button class="btn danger" data-act="delete" data-id="${a.id}" title="Butunlay o'chirish" aria-label="Butunlay o'chirish">🗑</button>
+      ${can('delete') ? `<button class="btn danger" data-act="delete" data-id="${a.id}" title="Butunlay o'chirish" aria-label="Butunlay o'chirish">🗑</button>` : ''}
     </div>` : '';
   return `<article class="ad">
     <div class="thumb" role="button" tabindex="0" data-video="${esc(a.videoId || '')}" data-ad="${esc(a.id)}" aria-label="Videoni ko'rish: ${esc(a.name)}">
       ${a.thumb ? `<img src="${esc(a.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}
       <span class="play"></span>
-      <span class="tspend"><span>Sarflandi</span><b>${money(a.spend)}</b></span>
+      ${hasMoney() ? `<span class="tspend"><span>Sarflandi</span><b>${money(a.spend)}</b></span>` : ''}
     </div>
     <div class="body">
       <div class="name" title="${esc(a.name)}">${esc(a.name)}</div>
       ${showGroup ? `<div class="grp" title="Guruh">${esc(a.adsetName)}</div>` : ''}
-      <div class="row"><span class="muted">Kunlik byudjet</span><b>${money(a.dailyBudget)}</b></div>
+      ${hasMoney() ? `<div class="row"><span class="muted">Kunlik byudjet</span><b>${money(a.dailyBudget)}</b></div>` : ''}
       <div class="row"><span class="muted">Ko'rishlar</span><b>${num(a.impressions)}</b></div>
       ${spark}${acts}
     </div></article>`;
@@ -272,6 +290,86 @@ $('#applyDates').addEventListener('click', () => {
   load();
 });
 $('#refresh').addEventListener('click', () => load(true));
+
+// ---------- o'chiq videolarni qayta yoqish (Max) ----------
+function renderOff() {
+  // faqat o'zi pauzada turgan videolar: guruh yoki kompaniya o'chiq bo'lsa, yoqish natija bermaydi
+  const list = me && can('activate') && data.canEdit ? data.ads.filter((a) => a.status === 'inactive' && a.rawStatus === 'PAUSED') : [];
+  $('#offWrap').hidden = !list.length;
+  $('#offCount').textContent = list.length + ' video';
+  $('#offList').innerHTML = list.map((a) => `<div class="off-row">
+    <div><b>${esc(a.name)}</b><small class="muted">${esc(a.campaignName)} · ${esc(a.adsetName)}</small></div>
+    <button class="btn sm" data-act="activate" data-id="${esc(a.id)}">Yoqish</button></div>`).join('');
+}
+
+// ---------- tariflar va to'lov ----------
+const som = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + " so'm";
+const MONTHS = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr'];
+const dateUz = (d) => `${Number(d.slice(8, 10))}-${MONTHS[Number(d.slice(5, 7)) - 1]}`;
+const dayOf = (ms) => new Date(ms).toLocaleDateString('en-GB', { timeZone: 'Asia/Tashkent' }).replaceAll('/', '.');
+
+async function refreshMe() {
+  me = await api('/api/me');
+  $('#launchBtn').hidden = !(brandInfo.launch && me.perms.launch);
+  renderTariffs();
+}
+function renderTariffs() {
+  const b = me?.billing;
+  $('#tariffs').hidden = !b;
+  if (!b) return;
+  const sub = b.subscription; const o = b.lastOrder;
+  const cur = sub && b.tariffs.find((t) => t.id === sub.tariff);
+  $('#tTitle').textContent = !b.started ? `📢 ${dateUz(b.startDate)}dan to'lov tizimi joriy etiladi` : 'Tariflar';
+  $('#tSub').textContent = !b.started
+    ? `${dateUz(b.startDate)}dan sotib olishingiz mumkin bo'lgan tariflar. Ungacha sayt hozirgidek ishlaydi.${cur ? ` Tasdiqlangan tarif: ${cur.name}.` : ''}`
+    : cur ? `Faol tarif: ${cur.name}, ${dayOf(sub.until)} gacha.` : "Hisobotdan foydalanish uchun tarif tanlang.";
+  const st = $('#tState');
+  st.hidden = !o || !['pending', 'rejected'].includes(o.status);
+  if (!st.hidden) st.textContent = o.status === 'pending' ? '⏳ Chekingiz yuborildi. Tasdiqlanishi kutilmoqda.' : "❌ Oxirgi chek tasdiqlanmadi. To'lovni tekshirib, qayta yuboring.";
+  $('#tCards').innerHTML = b.tariffs.map((t) => `<article class="plan ${sub?.tariff === t.id ? 'on' : ''}">
+    <h3>${esc(t.name)}</h3><p class="price"><b>${som(t.price)}</b> / 30 kun</p>
+    <ul>${t.features.map((f) => `<li>${esc(f)}</li>`).join('')}</ul>
+    ${b.canBuy ? `<button class="btn" data-buy="${t.id}" ${o?.status === 'pending' ? 'disabled' : ''}>${!b.started ? 'Sinov to\'lovi' : sub?.tariff === t.id ? 'Uzaytirish' : 'Sotib olish'}</button>` : ''}
+  </article>`).join('');
+}
+function locked(on) {
+  document.body.classList.toggle('locked', on);
+  if (on) { $('#launchBtn').hidden = true; $('#heroTitle').textContent = (brandInfo.brand || '') + ' — tarif kerak'; $('#rangeEyebrow').textContent = 'Hisobot yopiq'; }
+}
+let buying = null;
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-buy]');
+  if (!b) return;
+  const t = me.billing.tariffs.find((x) => x.id === b.dataset.buy);
+  const { card, name } = me.billing.pay;
+  buying = t.id;
+  $('#payForm').reset(); $('#payErr').hidden = true; $('#paySend').disabled = false;
+  $('#payTitle').textContent = `${t.name}: ${som(t.price)}`;
+  $('#payCard').textContent = card || 'Karta hali kiritilmagan';
+  $('#payName').textContent = name;
+  $('#payCopy').hidden = !card; $('#paySend').disabled = !card;
+  $('#payDlg').showModal();
+});
+$('#payCopy').addEventListener('click', () => navigator.clipboard?.writeText($('#payCard').textContent.replace(/\s/g, '')).then(() => toast('Karta raqami nusxalandi'), () => toast('Nusxalab bo\'lmadi')));
+$('#payCancel').addEventListener('click', () => $('#payDlg').close());
+$('#payForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const f = $('#payFile').files[0];
+  const err = (m) => { $('#payErr').textContent = m; $('#payErr').hidden = false; $('#paySend').disabled = false; };
+  if (!f) return err('Chek rasmini tanlang');
+  if (f.size > 8 * 1024 * 1024) return err('Rasm 8 MB dan katta');
+  $('#paySend').disabled = true;
+  try {
+    await api('/api/billing/order?tariff=' + buying, { method: 'POST', headers: { 'Content-Type': 'application/octet-stream' }, body: f });
+    $('#payDlg').close(); toast('Chek yuborildi. Tasdiqlanishini kuting.');
+    await refreshMe();
+  } catch (x) { if (!x.silent) err(x.message); }
+});
+// chek kutilayotganda holatni tekshirib turamiz
+setInterval(async () => {
+  if (document.hidden || me?.billing?.lastOrder?.status !== 'pending') return;
+  try { await refreshMe(); if (me.billing.lastOrder.status !== 'pending') { toast(me.billing.lastOrder.status === 'approved' ? 'Tarif faollashtirildi ✓' : 'Chek tasdiqlanmadi'); load(true); } } catch {}
+}, 15_000);
 setInterval(() => !document.hidden && !document.querySelector('dialog[open]') && !document.querySelector('.thumb.playing') && load(), 5 * 60_000);
 load();
 

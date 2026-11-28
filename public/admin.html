@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Admin panel — Hisobotchi</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <div class="section-head"><h2>Admin panel</h2><button id="reload" class="btn ghost sm">Yangilash</button><button id="logout" class="btn ghost sm">Chiqish</button></div>
+  <p id="msg" class="err" hidden></p>
+  <div id="panel" hidden>
+    <section class="card adm"><h2>To'lovlar</h2><p id="payInfo" class="muted"></p><div id="orders"></div>
+      <div class="adm-row"><select id="manual"><option value="standard">Standard</option><option value="pro">Pro</option><option value="max">Max</option></select>
+      <button id="grant" class="btn sm">Qo'lda yoqish (30 kun)</button><button id="revoke" class="btn ghost sm">Tarifni o'chirish</button></div>
+    </section>
+    <div class="section-head"><h2>Loyihalar</h2><select id="range"><option value="today">Bugun</option><option value="yesterday">Kecha</option><option value="last_7d" selected>Oxirgi 7 kun</option><option value="last_30d">Oxirgi 30 kun</option><option value="this_month">Shu oy</option></select></div>
+    <div id="projects"></div>
+    <form id="add" class="card adm"><h2>Loyiha qo'shish yoki parolini yangilash</h2>
+      <input id="pName" placeholder="Loyiha nomi" required>
+      <input id="pUrl" type="url" placeholder="Sayt manzili: https://…" required>
+      <input id="pPass" type="password" placeholder="O'sha saytning paroli" autocomplete="new-password" required>
+      <button class="btn">Saqlash</button>
+    </form>
+  </div>
+</main>
+<div id="login" class="login" hidden>
+  <form id="loginForm" class="card"><h3>Admin panel</h3><input id="pw" type="password" placeholder="Admin paroli" autocomplete="current-password" required><p id="loginErr" class="err" hidden></p><button class="btn">Kirish</button></form>
+</div>
+<script src="admin.js"></script>
+</body>
+</html>

@@ -64,6 +64,13 @@
 </div>
 
 <main>
+  <section id="tariffs" class="card tariffs" hidden>
+    <h2 id="tTitle">Tariflar</h2>
+    <p id="tSub" class="muted"></p>
+    <p id="tState" class="note" hidden></p>
+    <div id="tCards" class="plans"></div>
+  </section>
+
   <section class="card chart-card">
     <div class="card-head">
       <div><h2>Kunlik xarajat</h2><p class="muted sm" id="chartSub"></p></div>
@@ -77,6 +84,10 @@
     <span id="adsCount" class="pill"></span>
   </div>
   <div id="campaigns"></div>
+  <details id="offWrap" class="camp" hidden>
+    <summary><span class="cname">O'chiq videolar</span><span id="offCount" class="pill"></span></summary>
+    <div id="offList" class="off-list"></div>
+  </details>
   <p id="updated" class="muted foot"></p>
 </main>
 
@@ -89,6 +100,22 @@
     <menu>
       <button value="cancel" class="btn ghost">Bekor qilish</button>
       <button id="cOk" value="ok" class="btn"></button>
+    </menu>
+  </form>
+</dialog>
+
+<dialog id="payDlg">
+  <form id="payForm">
+    <h3 id="payTitle"></h3>
+    <p class="sm">Shu kartaga to'lov qiling:</p>
+    <div class="paycard"><b id="payCard"></b><span id="payName"></span></div>
+    <button type="button" id="payCopy" class="btn ghost sm">Raqamni nusxalash</button>
+    <p class="sm">To'lovdan so'ng chek rasmini yuklang (JPG yoki PNG):</p>
+    <input id="payFile" type="file" accept="image/jpeg,image/png" required>
+    <p id="payErr" class="err" hidden></p>
+    <menu>
+      <button type="button" id="payCancel" class="btn ghost">Bekor qilish</button>
+      <button type="submit" id="paySend" class="btn">Yuborish</button>
     </menu>
   </form>
 </dialog>
@@ -137,6 +164,7 @@
     </span>
     <h3>Hisobotchi AI</h3>
     <p class="muted" id="loginBrand">Kirish uchun parolni kiriting</p>
+    <p id="loginNotice" class="note" hidden></p>
     <input id="pw" type="password" autocomplete="current-password" placeholder="Parol" required>
     <p id="loginErr" class="err" hidden>Parol noto'g'ri</p>
     <button class="btn">Kirish</button>

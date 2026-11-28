@@ -4,6 +4,8 @@ import { readFile } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { handleApi, selfCheck } from './lib/core.mjs';
+import { startBot } from './lib/billing.mjs';
+import { MAX_VIDEO_BYTES } from './lib/launch.mjs';
 
 const PUBLIC = fileURLToPath(new URL('./public/', import.meta.url));
 const PORT = process.env.PORT || 3000;
@@ -13,15 +15,20 @@ http.createServer(async (req, res) => {
   const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
   if (url.pathname.startsWith('/api/')) {
     let body;
-    if (req.method !== 'GET' && req.method !== 'HEAD') { const c = []; for await (const x of req) c.push(x); body = Buffer.concat(c); }
+    if (req.method !== 'GET' && req.method !== 'HEAD') {
+      const limit = url.pathname === '/api/launch/video' ? MAX_VIDEO_BYTES : 9 * 1024 * 1024;
+      const c = []; let size = 0;
+      for await (const x of req) { size += x.length; if (size > limit) { res.writeHead(413, { 'Content-Type': 'application/json' }); return res.end('{"error":"Fayl juda katta"}'); } c.push(x); }
+      body = Buffer.concat(c);
+    }
     const r = await handleApi(new Request(url, { method: req.method, headers: req.headers, body }));
     res.writeHead(r.status, Object.fromEntries(r.headers));
     return res.end(Buffer.from(await r.arrayBuffer()));
   }
-  const rel = url.pathname === '/' ? 'index.html' : normalize(url.pathname).replace(/^[/\\]+/, '');
+  const rel = url.pathname === '/' ? 'index.html' : /^\/admin\/?$/.test(url.pathname) ? 'admin.html' : normalize(url.pathname).replace(/^[/\\]+/, '');
   if (rel.includes('..') || !MIME[extname(rel)]) { res.writeHead(404); return res.end('Topilmadi'); }
   try {
     const f = await readFile(join(PUBLIC, rel));
     res.writeHead(200, { 'Content-Type': MIME[extname(rel)] }); res.end(f);
   } catch { res.writeHead(404); res.end('Topilmadi'); }
-}).listen(PORT, () => { console.log(`Hisobotchi AI: http://localhost:${PORT}`); selfCheck(); });
+}).listen(PORT, () => { console.log(`Hisobotchi AI: http://localhost:${PORT}`); selfCheck(); startBot(); });
