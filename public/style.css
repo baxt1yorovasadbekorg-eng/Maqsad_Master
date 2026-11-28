@@ -192,3 +192,6 @@ menu{display:flex;gap:8px;justify-content:flex-end;padding:0;margin:18px 0 0}
 .goal input:checked+span{border-color:var(--accent);background:var(--accent-soft)}
 .goal input:focus-visible+span{outline:3px solid #93b4ff;outline-offset:2px}
 .note{margin:0;padding:10px 12px;border-radius:12px;background:var(--accent-soft);font-size:14px}
+.kpis.results{margin-top:14px}
+.kpi.res .ic{background:#e3f6ea;color:#15803d}
+.stat.res b{color:var(--accent)}

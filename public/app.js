@@ -8,6 +8,10 @@ const LABEL = { active: 'Yoqilgan', inactive: "O'chiq", deleted: "O'chirilgan" }
 const RANGE_LABEL = { today: 'Bugun', yesterday: 'Kecha', last_7d: 'Oxirgi 7 kun', last_14d: 'Oxirgi 14 kun', last_30d: 'Oxirgi 30 kun', this_month: 'Shu oy', custom: 'Tanlangan davr' };
 
 const ICON = {
+  lead: '<svg viewBox="0 0 24 24" width="22" height="22"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+  chat: '<svg viewBox="0 0 24 24" width="22" height="22"><path d="M4 5h16v11H9l-5 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>',
+  visit: '<svg viewBox="0 0 24 24" width="22" height="22"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
+  reg: '<svg viewBox="0 0 24 24" width="22" height="22"><path d="M5 12l4 4 10-10" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   spend: '<svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 3v18M16.5 7.5c0-1.7-2-3-4.5-3s-4.5 1.3-4.5 3 2 2.6 4.5 3 4.5 1.3 4.5 3-2 3-4.5 3-4.5-1.3-4.5-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
   budget: '<svg viewBox="0 0 24 24" width="22" height="22"><rect x="3" y="6" width="18" height="13" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 10h18M16 15h2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
   video: '<svg viewBox="0 0 24 24" width="22" height="22"><rect x="3" y="5" width="13" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 10l5-3v10l-5-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>',
@@ -108,6 +112,15 @@ function render() {
     ['camp', 'Yoqilgan kompaniyalar', camps.length],
   ].map(([ic, k, v]) => `<div class="kpi"><span class="ic">${ICON[ic]}</span><div style="min-width:0"><small>${k}</small><b>${v}</b></div></div>`).join('');
 
+  const cpr = (n) => (n ? money(t.spend / n) : '—');
+  const resCards = [
+    ['lead', 'Lidlar', t.leads],
+    ['chat', 'Perepiska (yozishmalar)', t.chats],
+    ['visit', 'Posesheniya (profilga tashrif)', t.visits],
+    ['reg', "Ro'yxatdan o'tish", t.regs],
+  ].filter(([, , v], i) => v != null && (i < 3 || v > 0));
+  $('#results').innerHTML = resCards.map(([ic, k, v]) => `<div class="kpi res"><span class="ic">${ICON[ic]}</span><div style="min-width:0"><small>${k}</small><b>${num(v || 0)}</b></div></div>`).join('');
+  $('#results').hidden = !resCards.length || data.mode !== 'live';
   $('#rangeLabel').textContent = days.length ? rangeText() : '';
   const vals = days.map((d) => t.perDay[d] || 0);
   const max = Math.max(...vals, 1);
@@ -132,6 +145,8 @@ function render() {
       <span class="stat"><small>Guruh / video</small><b>${c.groups.length} / ${c.ads.length}</b></span>
       ${c.budget ? `<span class="stat"><small>Kunlik byudjet</small><b>${money(c.budget)}</b></span>` : ''}
       <span class="stat"><small>Sarflandi</small><b>${money(c.spend)}</b></span>
+      ${c.result ? `<span class="stat res"><small>${esc(c.result.label)}${c.result.cost != null ? ' · ' + money(c.result.cost) : ''}</small><b>${num(Math.round(c.result.value))}</b></span>` : ''}
+      ${c.leads && !/Lid/.test(c.result?.label || '') ? `<span class="stat"><small>Lidlar</small><b>${num(c.leads)}</b></span>` : ''}
       <svg class="chev" viewBox="0 0 24 24" width="20" height="20"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
     </summary>${tabs}
     ${multi ? '' : `<div class="gsingle muted">Guruh: <b>${esc(g.name)}</b>${g.budget ? ` · kunlik ${money(g.budget)}` : ''}</div>`}
@@ -329,11 +344,13 @@ async function exportXlsx() {
     ['Kunlik byudjet, faol (USD)', t.activeDailyBudget ?? ''],
     ['Yoqilgan videolar', camps.reduce((s, c) => s + c.ads.length, 0)],
     ['Yoqilgan kompaniyalar', camps.length],
+    ['Lidlar', t.leads ?? ''], ['Perepiska', t.chats ?? ''], ['Posesheniya', t.visits ?? ''], ["Ro'yxatdan o'tish", t.regs ?? ''],
     ['Tayyorlangan', new Date().toLocaleString('uz-UZ')],
   ], [30, 28]), 'Umumiy');
   XLSX.utils.book_append_sheet(wb, sheet([['Sana', 'Xarajat (USD)'], ...days.map((d) => [d, +(t.perDay[d] || 0).toFixed(2)])], [14, 16]), 'Kunlik xarajat');
-  XLSX.utils.book_append_sheet(wb, sheet([['Kompaniya', 'Guruhlar', 'Yoqilgan videolar', 'Kunlik byudjet (USD)', 'Sarflandi (USD)'],
-    ...camps.map((c) => [c.name, c.groups.length, c.ads.length, c.budget ?? '', +(c.spend || 0).toFixed(2)])], [44, 10, 18, 20, 16]), 'Kompaniyalar');
+  XLSX.utils.book_append_sheet(wb, sheet([['Kompaniya', 'Guruhlar', 'Yoqilgan videolar', 'Kunlik byudjet (USD)', 'Sarflandi (USD)', 'Asosiy natija', 'Natija soni', 'Natija narxi (USD)', 'Lidlar', 'Perepiska', 'Posesheniya', "Ro'yxatdan o'tish"],
+    ...camps.map((c) => [c.name, c.groups.length, c.ads.length, c.budget ?? '', +(c.spend || 0).toFixed(2), c.result?.label || '', c.result ? Math.round(c.result.value) : '',
+      c.result?.cost != null ? +Number(c.result.cost).toFixed(2) : '', c.leads || 0, c.chats || 0, c.visits || 0, c.regs || 0])], [44, 10, 18, 20, 16, 18, 12, 16, 10, 12, 12, 16]), 'Kompaniyalar');
   const head = ['Kompaniya', 'Guruh', 'Video', 'Guruh kunlik byudjeti (USD)', 'Sarflandi (USD)', "Ko'rishlar", 'Kliklar', 'CTR %', ...days];
   const rows = [];
   for (const c of camps) for (const a of c.ads) {
@@ -378,7 +395,7 @@ async function exportPptx() {
     for (let i = 0; i < c.ads.length; i += per) {
       s = p.addSlide();
       s.addText(`Kompaniya: ${c.name}`, { x: 0.5, y: 0.3, w: 12.3, h: 0.55, fontSize: 20, bold: true, color: INK, fontFace: FONT });
-      s.addText(`${c.groups.length} guruh · ${c.ads.length} video · kunlik ${money(c.budget)} · sarflandi ${money(c.spend)}${c.ads.length > per ? `  (${i / per + 1}/${Math.ceil(c.ads.length / per)})` : ''}`,
+      s.addText(`${c.groups.length} guruh · ${c.ads.length} video · kunlik ${money(c.budget)} · sarflandi ${money(c.spend)}${c.result ? ` · ${c.result.label}: ${num(Math.round(c.result.value))}` : ''}${c.ads.length > per ? `  (${i / per + 1}/${Math.ceil(c.ads.length / per)})` : ''}`,
         { x: 0.5, y: 0.82, w: 12.3, h: 0.4, fontSize: 13, color: MUTED, fontFace: FONT });
       const W = 1.9, G = 0.18, H = W * 14 / 9;
       c.ads.slice(i, i + per).forEach((a, j) => {
@@ -398,9 +415,10 @@ async function exportPptx() {
   s.addText('Kompaniyalar va guruhlar', { x: 0.5, y: 0.3, w: 12.3, h: 0.6, fontSize: 24, bold: true, color: INK, fontFace: FONT });
   const lines = [];
   for (const c of camps) {
-    lines.push({ text: `Kompaniya: ${c.name}${c.budget ? ` — kunlik ${money(c.budget)}` : ''}`, options: { bold: true, color: BLUE, breakLine: true } });
+    lines.push({ text: `Kompaniya: ${c.name}${c.budget ? ` — kunlik ${money(c.budget)}` : ''}${c.result ? ` — ${c.result.label}: ${num(Math.round(c.result.value))}${c.result.cost != null ? ` (${money(c.result.cost)} dan)` : ''}` : ''}`, options: { bold: true, color: BLUE, breakLine: true } });
     for (const g of c.groups) lines.push({ text: `   • ${g.name}${g.budget ? ` — kunlik ${money(g.budget)}` : ''} — ${g.ads.length} video, ${money(g.spend)}`, options: { color: INK, breakLine: true } });
   }
+  lines.push({ text: `Natijalar: lid ${num(t.leads || 0)} · perepiska ${num(t.chats || 0)} · posesheniya ${num(t.visits || 0)}${t.regs ? ` · ro'yxatdan o'tish ${num(t.regs)}` : ''}`, options: { bold: true, color: BLUE, breakLine: true } });
   lines.push({ text: `Umumiy kunlik byudjet: ${t.activeDailyBudget == null ? '—' : money(t.activeDailyBudget)}`, options: { bold: true, color: INK } });
   s.addText(lines, { x: 0.5, y: 1.0, w: 12.3, h: 6.2, fontSize: 13, fontFace: FONT, valign: 'top', fit: 'shrink' });
 
@@ -428,6 +446,8 @@ async function exportPdf() {
         ['Yoqilgan videolar', camps.reduce((a, c) => a + c.ads.length, 0)], ['Yoqilgan kompaniyalar', camps.length]].map(([l, v]) =>
         `<div class="r-kpi" style="flex:1;background:#eaf1ff;border-radius:12px;padding:12px 14px"><div style="font-size:11.5px;color:#5b6b88;font-weight:700">${l}</div><div style="font-size:21px;font-weight:800;color:#1d4ed8">${v}</div></div>`).join('')}
     </div>
+    ${data.mode === 'live' ? `<div style="display:flex;gap:10px;margin-bottom:16px">${[['Lidlar', t.leads], ['Perepiska', t.chats], ['Posesheniya', t.visits], ["Ro'yxatdan o'tish", t.regs]].filter(([, v], i) => i < 3 || v > 0).map(([l, v]) =>
+        `<div class="r-kpi" style="flex:1;border:1px solid #e2e9f5;border-radius:12px;padding:12px 14px"><div style="font-size:11.5px;color:#5b6b88;font-weight:700">${l}</div><div style="font-size:21px;font-weight:800">${num(v || 0)}</div></div>`).join('')}</div>` : ''}
     ${days.length ? `<div class="r-row" style="border:1px solid #e2e9f5;border-radius:12px;padding:14px;margin-bottom:16px">
       <div style="font-weight:800;margin-bottom:8px">Kunlik xarajat</div>
       <div style="display:flex;align-items:flex-end;gap:6px;height:130px">${days.map((d, i) => `
@@ -439,7 +459,7 @@ async function exportPdf() {
       <div style="margin:18px 0 8px;page-break-before:auto">
         <div class="r-row" style="border-left:4px solid #2563eb;padding:4px 0 4px 10px;margin-bottom:8px">
           <div style="font-size:16px;font-weight:800">Kompaniya: ${esc(c.name)}</div>
-          <div style="font-size:12px;color:#5b6b88">${c.groups.length} guruh · ${c.ads.length} video · kunlik ${money(c.budget)} · sarflandi ${money(c.spend)}</div>
+          <div style="font-size:12px;color:#5b6b88">${c.groups.length} guruh · ${c.ads.length} video · kunlik ${money(c.budget)} · sarflandi ${money(c.spend)}${c.result ? ` · <b style="color:#1d4ed8">${esc(c.result.label)}: ${num(Math.round(c.result.value))}${c.result.cost != null ? ` (${money(c.result.cost)} dan)` : ''}</b>` : ''}${c.leads && !/Lid/.test(c.result?.label || '') ? ` · lidlar ${num(c.leads)}` : ''}</div>
         </div>
         <div class="r-row" style="font-size:12px;margin:0 0 10px 14px">${c.groups.map((g) => `<div>• <b>${esc(g.name)}</b>${g.budget ? ` — kunlik ${money(g.budget)}` : ''} — ${g.ads.length} video, ${money(g.spend)}</div>`).join('')}</div>
         ${chunk(c.ads, 4).map((row) => `<div class="r-row" style="display:flex;gap:10px;margin-bottom:10px">${row.map((a) => `
