@@ -25,6 +25,7 @@ http.createServer(async (req, res) => {
     res.writeHead(r.status, Object.fromEntries(r.headers));
     return res.end(Buffer.from(await r.arrayBuffer()));
   }
+  if (process.env.APP_MODE === 'admin' && url.pathname === '/') { res.writeHead(302, { Location: '/admin' }); return res.end(); }
   const rel = url.pathname === '/' ? 'index.html' : /^\/admin\/?$/.test(url.pathname) ? 'admin.html' : normalize(url.pathname).replace(/^[/\\]+/, '');
   if (rel.includes('..') || !MIME[extname(rel)]) { res.writeHead(404); return res.end('Topilmadi'); }
   try {

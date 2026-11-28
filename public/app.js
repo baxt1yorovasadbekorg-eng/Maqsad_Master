@@ -341,16 +341,19 @@ document.addEventListener('click', (e) => {
   const b = e.target.closest('button[data-buy]');
   if (!b) return;
   const t = me.billing.tariffs.find((x) => x.id === b.dataset.buy);
-  const { card, name } = me.billing.pay;
+  const list = me.billing.cards;
   buying = t.id;
   $('#payForm').reset(); $('#payErr').hidden = true; $('#paySend').disabled = false;
   $('#payTitle').textContent = `${t.name}: ${som(t.price)}`;
-  $('#payCard').textContent = card || 'Karta hali kiritilmagan';
-  $('#payName').textContent = name;
-  $('#payCopy').hidden = !card; $('#paySend').disabled = !card;
+  $('#payCards').innerHTML = list.map((c) => `<div class="paycard"><b>${esc(c.number)}</b><span>${esc(c.name)}</span>
+    <button type="button" class="btn ghost sm" data-copy="${esc(c.number)}">Raqamni nusxalash</button></div>`).join('') || '<div class="paycard">Karta hali kiritilmagan</div>';
+  $('#paySend').disabled = !list.length;
   $('#payDlg').showModal();
 });
-$('#payCopy').addEventListener('click', () => navigator.clipboard?.writeText($('#payCard').textContent.replace(/\s/g, '')).then(() => toast('Karta raqami nusxalandi'), () => toast('Nusxalab bo\'lmadi')));
+$('#payCards').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-copy]');
+  if (b) navigator.clipboard?.writeText(b.dataset.copy.replace(/\s/g, '')).then(() => toast('Karta raqami nusxalandi'), () => toast('Nusxalab bo\'lmadi'));
+});
 $('#payCancel').addEventListener('click', () => $('#payDlg').close());
 $('#payForm').addEventListener('submit', async (e) => {
   e.preventDefault();
