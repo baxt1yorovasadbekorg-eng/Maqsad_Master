@@ -145,7 +145,7 @@ function render() {
       <span class="stat"><small>Guruh / video</small><b>${c.groups.length} / ${c.ads.length}</b></span>
       ${c.budget ? `<span class="stat"><small>Kunlik byudjet</small><b>${money(c.budget)}</b></span>` : ''}
       <span class="stat"><small>Sarflandi</small><b>${money(c.spend)}</b></span>
-      ${c.result ? `<span class="stat res"><small>${esc(c.result.label)}${c.result.cost != null ? ' · ' + money(c.result.cost) : ''}</small><b>${num(Math.round(c.result.value))}</b></span>` : ''}
+      ${c.result ? `<span class="stat res"><small>${esc(c.result.label)}</small><b>${num(Math.round(c.result.value))}</b></span>` : ''}
       ${c.leads && !/Lid/.test(c.result?.label || '') ? `<span class="stat"><small>Lidlar</small><b>${num(c.leads)}</b></span>` : ''}
       <svg class="chev" viewBox="0 0 24 24" width="20" height="20"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
     </summary>${tabs}
@@ -184,7 +184,7 @@ function resultRow(a) {
   const r = a.result;
   if (!r) return '';
   const [word, cls] = RATE[r.rating] || ['', ''];
-  return `<div class="row"><span class="muted">${esc(r.label)}</span><b>${num(Math.round(r.value || 0))}${r.cost != null ? ` · ${money(r.cost)}` : ''}</b></div>
+  return `<div class="row"><span class="muted">${esc(r.label)}</span><b>${num(Math.round(r.value || 0))}</b></div>
     ${word ? `<div><span class="rate ${cls}">${word}</span></div>` : ''}`;
 }
 
@@ -365,17 +365,17 @@ async function exportXlsx() {
     ['Tayyorlangan', new Date().toLocaleString('uz-UZ')],
   ], [30, 28]), 'Umumiy');
   XLSX.utils.book_append_sheet(wb, sheet([['Sana', 'Xarajat (USD)'], ...days.map((d) => [d, +(t.perDay[d] || 0).toFixed(2)])], [14, 16]), 'Kunlik xarajat');
-  XLSX.utils.book_append_sheet(wb, sheet([['Kompaniya', 'Guruhlar', 'Yoqilgan videolar', 'Kunlik byudjet (USD)', 'Sarflandi (USD)', 'Asosiy natija', 'Natija soni', 'Natija narxi (USD)', 'Lidlar', 'Perepiska', 'Posesheniya', "Ro'yxatdan o'tish"],
+  XLSX.utils.book_append_sheet(wb, sheet([['Kompaniya', 'Guruhlar', 'Yoqilgan videolar', 'Kunlik byudjet (USD)', 'Sarflandi (USD)', 'Asosiy natija', 'Natija soni', 'Lidlar', 'Perepiska', 'Posesheniya', "Ro'yxatdan o'tish"],
     ...camps.map((c) => [c.name, c.groups.length, c.ads.length, c.budget ?? '', +(c.spend || 0).toFixed(2), c.result?.label || '', c.result ? Math.round(c.result.value) : '',
-      c.result?.cost != null ? +Number(c.result.cost).toFixed(2) : '', c.leads || 0, c.chats || 0, c.visits || 0, c.regs || 0])], [44, 10, 18, 20, 16, 18, 12, 16, 10, 12, 12, 16]), 'Kompaniyalar');
-  const head = ['Kompaniya', 'Guruh', 'Video', 'Guruh kunlik byudjeti (USD)', 'Sarflandi (USD)', "Ko'rishlar", 'Kliklar', 'CTR %', 'Natija', 'Natija soni', 'Natija narxi (USD)', 'Baho', ...days];
+      c.leads || 0, c.chats || 0, c.visits || 0, c.regs || 0])], [44, 10, 18, 20, 16, 18, 12, 10, 12, 12, 16]), 'Kompaniyalar');
+  const head = ['Kompaniya', 'Guruh', 'Video', 'Guruh kunlik byudjeti (USD)', 'Sarflandi (USD)', "Ko'rishlar", 'Kliklar', 'CTR %', 'Natija', 'Natija soni', 'Baho', ...days];
   const rows = [];
   for (const c of camps) for (const a of c.ads) {
     rows.push([c.name, a.adsetName, a.name, a.dailyBudget ?? '', +(a.spend || 0).toFixed(2), a.impressions ?? '', a.clicks ?? '',
       a.impressions ? +((a.clicks / a.impressions) * 100).toFixed(2) : '', a.result?.label || '', a.result ? Math.round(a.result.value || 0) : '',
-      a.result?.cost != null ? +a.result.cost.toFixed(2) : '', (RATE[a.result?.rating] || [''])[0], ...days.map((d) => +(a.perDay[d] || 0).toFixed(2))]);
+      (RATE[a.result?.rating] || [''])[0], ...days.map((d) => +(a.perDay[d] || 0).toFixed(2))]);
   }
-  XLSX.utils.book_append_sheet(wb, sheet([head, ...rows], [36, 30, 40, 16, 14, 12, 10, 8, 14, 11, 14, 12, ...days.map(() => 11)]), 'Videolar');
+  XLSX.utils.book_append_sheet(wb, sheet([head, ...rows], [36, 30, 40, 16, 14, 12, 10, 8, 14, 11, 12, ...days.map(() => 11)]), 'Videolar');
   XLSX.writeFile(wb, fileBase() + '.xlsx');
 }
 
@@ -433,7 +433,7 @@ async function exportPptx() {
   s.addText('Kompaniyalar va guruhlar', { x: 0.5, y: 0.3, w: 12.3, h: 0.6, fontSize: 24, bold: true, color: INK, fontFace: FONT });
   const lines = [];
   for (const c of camps) {
-    lines.push({ text: `Kompaniya: ${c.name}${c.budget ? ` — kunlik ${money(c.budget)}` : ''}${c.result ? ` — ${c.result.label}: ${num(Math.round(c.result.value))}${c.result.cost != null ? ` (${money(c.result.cost)} dan)` : ''}` : ''}`, options: { bold: true, color: BLUE, breakLine: true } });
+    lines.push({ text: `Kompaniya: ${c.name}${c.budget ? ` — kunlik ${money(c.budget)}` : ''}${c.result ? ` — ${c.result.label}: ${num(Math.round(c.result.value))}` : ''}`, options: { bold: true, color: BLUE, breakLine: true } });
     for (const g of c.groups) lines.push({ text: `   • ${g.name}${g.budget ? ` — kunlik ${money(g.budget)}` : ''} — ${g.ads.length} video, ${money(g.spend)}`, options: { color: INK, breakLine: true } });
   }
   lines.push({ text: `Natijalar: lid ${num(t.leads || 0)} · perepiska ${num(t.chats || 0)} · posesheniya ${num(t.visits || 0)}${t.regs ? ` · ro'yxatdan o'tish ${num(t.regs)}` : ''}`, options: { bold: true, color: BLUE, breakLine: true } });
@@ -477,7 +477,7 @@ async function exportPdf() {
       <div style="margin:18px 0 8px;page-break-before:auto">
         <div class="r-row" style="border-left:4px solid #2563eb;padding:4px 0 4px 10px;margin-bottom:8px">
           <div style="font-size:16px;font-weight:800">Kompaniya: ${esc(c.name)}</div>
-          <div style="font-size:12px;color:#5b6b88">${c.groups.length} guruh · ${c.ads.length} video · kunlik ${money(c.budget)} · sarflandi ${money(c.spend)}${c.result ? ` · <b style="color:#1d4ed8">${esc(c.result.label)}: ${num(Math.round(c.result.value))}${c.result.cost != null ? ` (${money(c.result.cost)} dan)` : ''}</b>` : ''}${c.leads && !/Lid/.test(c.result?.label || '') ? ` · lidlar ${num(c.leads)}` : ''}</div>
+          <div style="font-size:12px;color:#5b6b88">${c.groups.length} guruh · ${c.ads.length} video · kunlik ${money(c.budget)} · sarflandi ${money(c.spend)}${c.result ? ` · <b style="color:#1d4ed8">${esc(c.result.label)}: ${num(Math.round(c.result.value))}</b>` : ''}${c.leads && !/Lid/.test(c.result?.label || '') ? ` · lidlar ${num(c.leads)}` : ''}</div>
         </div>
         <div class="r-row" style="font-size:12px;margin:0 0 10px 14px">${c.groups.map((g) => `<div>• <b>${esc(g.name)}</b>${g.budget ? ` — kunlik ${money(g.budget)}` : ''} — ${g.ads.length} video, ${money(g.spend)}</div>`).join('')}</div>
         ${chunk(c.ads, 4).map((row) => `<div class="r-row" style="display:flex;gap:10px;margin-bottom:10px">${row.map((a) => `
