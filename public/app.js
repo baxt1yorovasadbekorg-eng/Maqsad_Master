@@ -174,8 +174,25 @@ function card(a, days, showGroup) {
       ${showGroup ? `<div class="grp" title="Guruh">${esc(a.adsetName)}</div>` : ''}
       <div class="row"><span class="muted">Kunlik byudjet</span><b>${money(a.dailyBudget)}</b></div>
       <div class="row"><span class="muted">Ko'rishlar</span><b>${num(a.impressions)}</b></div>
-      ${spark}${acts}
+      ${resultRow(a)}
+      ${spark}${dailyList(a, days)}${acts}
     </div></article>`;
+}
+
+const RATE = { good: ['yaxshi', 'good'], ok: ["o'rtacha", 'ok'], bad: ['yomon', 'bad'], few: ["natija yo'q", 'few'] };
+function resultRow(a) {
+  const r = a.result;
+  if (!r) return '';
+  const [word, cls] = RATE[r.rating] || ['', ''];
+  return `<div class="row"><span class="muted">${esc(r.label)}</span><b>${num(Math.round(r.value || 0))}${r.cost != null ? ` · ${money(r.cost)}` : ''}</b></div>
+    ${word ? `<div><span class="rate ${cls}">${word}</span></div>` : ''}`;
+}
+
+// Video kunma-kun qancha sarflangani
+function dailyList(a, days) {
+  if (!days.length) return '';
+  const rows = [...days].reverse().map((d) => `<li><span>${dm(d)}</span><b>${money(a.perDay[d] || 0)}</b></li>`).join('');
+  return `<details class="daily"${days.length <= 7 ? ' open' : ''}><summary>Kunlar bo'yicha xarajat</summary><ul>${rows}</ul></details>`;
 }
 
 // ---------- video kartochkaning o'zida o'ynaydi ----------
@@ -351,13 +368,14 @@ async function exportXlsx() {
   XLSX.utils.book_append_sheet(wb, sheet([['Kompaniya', 'Guruhlar', 'Yoqilgan videolar', 'Kunlik byudjet (USD)', 'Sarflandi (USD)', 'Asosiy natija', 'Natija soni', 'Natija narxi (USD)', 'Lidlar', 'Perepiska', 'Posesheniya', "Ro'yxatdan o'tish"],
     ...camps.map((c) => [c.name, c.groups.length, c.ads.length, c.budget ?? '', +(c.spend || 0).toFixed(2), c.result?.label || '', c.result ? Math.round(c.result.value) : '',
       c.result?.cost != null ? +Number(c.result.cost).toFixed(2) : '', c.leads || 0, c.chats || 0, c.visits || 0, c.regs || 0])], [44, 10, 18, 20, 16, 18, 12, 16, 10, 12, 12, 16]), 'Kompaniyalar');
-  const head = ['Kompaniya', 'Guruh', 'Video', 'Guruh kunlik byudjeti (USD)', 'Sarflandi (USD)', "Ko'rishlar", 'Kliklar', 'CTR %', ...days];
+  const head = ['Kompaniya', 'Guruh', 'Video', 'Guruh kunlik byudjeti (USD)', 'Sarflandi (USD)', "Ko'rishlar", 'Kliklar', 'CTR %', 'Natija', 'Natija soni', 'Natija narxi (USD)', 'Baho', ...days];
   const rows = [];
   for (const c of camps) for (const a of c.ads) {
     rows.push([c.name, a.adsetName, a.name, a.dailyBudget ?? '', +(a.spend || 0).toFixed(2), a.impressions ?? '', a.clicks ?? '',
-      a.impressions ? +((a.clicks / a.impressions) * 100).toFixed(2) : '', ...days.map((d) => +(a.perDay[d] || 0).toFixed(2))]);
+      a.impressions ? +((a.clicks / a.impressions) * 100).toFixed(2) : '', a.result?.label || '', a.result ? Math.round(a.result.value || 0) : '',
+      a.result?.cost != null ? +a.result.cost.toFixed(2) : '', (RATE[a.result?.rating] || [''])[0], ...days.map((d) => +(a.perDay[d] || 0).toFixed(2))]);
   }
-  XLSX.utils.book_append_sheet(wb, sheet([head, ...rows], [36, 30, 40, 16, 14, 12, 10, 8, ...days.map(() => 11)]), 'Videolar');
+  XLSX.utils.book_append_sheet(wb, sheet([head, ...rows], [36, 30, 40, 16, 14, 12, 10, 8, 14, 11, 14, 12, ...days.map(() => 11)]), 'Videolar');
   XLSX.writeFile(wb, fileBase() + '.xlsx');
 }
 

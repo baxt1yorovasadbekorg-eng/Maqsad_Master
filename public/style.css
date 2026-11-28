@@ -195,3 +195,13 @@ menu{display:flex;gap:8px;justify-content:flex-end;padding:0;margin:18px 0 0}
 .kpis.results{margin-top:14px}
 .kpi.res .ic{background:#e3f6ea;color:#15803d}
 .stat.res b{color:var(--accent)}
+.rate{display:inline-block;font-size:12px;font-weight:800;padding:3px 9px;border-radius:999px}
+.rate.good{background:var(--ok-bg);color:var(--ok)}.rate.ok{background:var(--off-bg);color:var(--off)}
+.rate.bad{background:var(--del-bg);color:var(--del)}.rate.few{background:var(--line);color:var(--muted)}
+.daily{font-size:12.5px;border-top:1px dashed var(--line);padding-top:6px}
+.daily summary{cursor:pointer;color:var(--accent);font-weight:700;list-style:none}
+.daily summary::-webkit-details-marker{display:none}
+.daily summary::after{content:" ▾"}.daily:not([open]) summary::after{content:" ▸"}
+.daily ul{list-style:none;margin:6px 0 0;padding:0;max-height:178px;overflow:auto}
+.daily li{display:flex;justify-content:space-between;padding:2px 0;font-variant-numeric:tabular-nums}
+.daily li b{font-weight:700}
