@@ -166,7 +166,7 @@ function render() {
       ${c.leads && !/Lid/.test(c.result?.label || '') ? `<span class="stat"><small>Lidlar</small><b>${num(c.leads)}</b></span>` : ''}
       <svg class="chev" viewBox="0 0 24 24" width="20" height="20"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
     </summary>${tabs}
-    ${multi ? '' : `<div class="gsingle muted">Guruh: <b>${esc(g.name)}</b>${g.budget ? ` · kunlik ${money(g.budget)}` : ''}</div>`}
+    ${multi ? '' : `<div class="gsingle muted">Guruh: <b>${esc(c.groups[0].name)}</b>${g.budget ? ` · kunlik ${money(g.budget)}` : ''}</div>`}
     <div class="grid">${g.ads.map((a) => card(a, days, multi && sel === '__all')).join('')}</div></details>`;
   }).join('') || `<div class="card empty">Hozir yoqilgan video yo'q.</div>`;
   renderOff();
