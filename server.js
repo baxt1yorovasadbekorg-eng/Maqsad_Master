@@ -11,7 +11,7 @@ const PUBLIC = fileURLToPath(new URL('./public/', import.meta.url));
 const PORT = process.env.PORT || 3000;
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml' };
 
-http.createServer(async (req, res) => {
+const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
   if (url.pathname.startsWith('/api/')) {
     let body;
@@ -26,6 +26,8 @@ http.createServer(async (req, res) => {
     return res.end(Buffer.from(await r.arrayBuffer()));
   }
   if (process.env.APP_MODE === 'admin' && url.pathname === '/') { res.writeHead(302, { Location: '/admin' }); return res.end(); }
+  if (url.pathname === '/favicon.ico') { res.writeHead(204); return res.end(); }
+  if (url.pathname === '/robots.txt') { res.writeHead(200, { 'Content-Type': 'text/plain' }); return res.end('User-agent: *\nDisallow: /\n'); }
   const rel = url.pathname === '/' ? 'index.html' : /^\/admin\/?$/.test(url.pathname) ? 'admin.html' : normalize(url.pathname).replace(/^[/\\]+/, '');
   if (rel.includes('..') || !MIME[extname(rel)]) { res.writeHead(404); return res.end('Topilmadi'); }
   try {
@@ -33,3 +35,12 @@ http.createServer(async (req, res) => {
     res.writeHead(200, { 'Content-Type': MIME[extname(rel)] }); res.end(f);
   } catch { res.writeHead(404); res.end('Topilmadi'); }
 }).listen(PORT, () => { console.log(`Hisobotchi AI: http://localhost:${PORT}`); selfCheck(); startBot(); });
+
+// deploy almashganda Railway SIGTERM yuboradi: xatosiz, toza to'xtash
+for (const sig of ['SIGTERM', 'SIGINT']) {
+  process.once(sig, () => {
+    console.log(`${sig}: server to'xtatilmoqda`);
+    server.close(() => process.exit(0));
+    setTimeout(() => process.exit(0), 5000).unref();
+  });
+}
