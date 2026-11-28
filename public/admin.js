@@ -10,7 +10,7 @@ let info = null;
 function showLogin(text) { $('#login').hidden = false; $('#panel').hidden = true; $('#loginErr').textContent = text || ''; $('#loginErr').hidden = !text; }
 async function raw(path, opts = {}) {
   const r = await fetch(path, { ...opts, headers: { ...(opts.headers || {}), 'X-Site-Password': pw } });
-  if (r.status === 401 || r.status === 403) { showLogin(pw ? "Admin paroli noto'g'ri" : ''); throw Object.assign(new Error('Kirish kerak'), { silent: true }); }
+  if (r.status === 401 || r.status === 403) { showLogin(!pw ? '' : r.status === 403 ? "Bu sayt paroli. Admin parolini (ADMIN_PASSWORD) kiriting" : "Admin paroli noto'g'ri"); throw Object.assign(new Error('Kirish kerak'), { silent: true }); }
   return r;
 }
 async function api(path, body) {
@@ -118,5 +118,6 @@ $('#add').addEventListener('submit', async (e) => {
 $('#range').addEventListener('change', renderProjects);
 $('#reload').addEventListener('click', load);
 $('#logout').addEventListener('click', () => { pw = ''; try { sessionStorage.removeItem('adminpw'); } catch {} showLogin(); });
-$('#loginForm').addEventListener('submit', (e) => { e.preventDefault(); pw = $('#pw').value; $('#pw').value = ''; try { sessionStorage.setItem('adminpw', pw); } catch {} load(); });
+$('#pwShow').addEventListener('change', (e) => { $('#pw').type = e.target.checked ? 'text' : 'password'; });
+$('#loginForm').addEventListener('submit', (e) => { e.preventDefault(); pw = $('#pw').value.trim(); $('#pw').value = ''; try { sessionStorage.setItem('adminpw', pw); } catch {} load(); });
 if (pw) load(); else showLogin();

@@ -162,6 +162,7 @@ menu{display:flex;gap:8px;justify-content:flex-end;padding:0;margin:18px 0 0}
 .login h3{margin:4px 0 0;font-size:22px}.login p{margin:0}
 .login input{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:12px;font:inherit;background:var(--bg);color:var(--ink)}
 .login .btn{width:100%;padding:13px}
+.login input[type=checkbox]{width:auto;margin:0 6px 0 0}
 .logo.big{width:60px;height:60px;border-radius:18px;background:linear-gradient(135deg,var(--hero-2),var(--hero-3));color:#fff}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;z-index:70;max-width:calc(100vw - 32px);font-weight:600;box-shadow:var(--shadow-lg)}
 .busy{position:fixed;inset:0;z-index:65;background:rgba(5,12,30,.5);display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;color:#fff;font-weight:700}
