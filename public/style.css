@@ -213,10 +213,3 @@ menu{display:flex;gap:8px;justify-content:flex-end;padding:0;margin:18px 0 0}
 .off-row small{display:block}.off-row>div{min-width:0;overflow-wrap:anywhere}
 body.locked .kpis,body.locked .chart-card,body.locked .section-head,body.locked #campaigns,body.locked #offWrap,body.locked #updated,body.locked .seg,body.locked .dl,body.locked #refresh{display:none!important}
 @media (max-width:760px){.plans{grid-template-columns:1fr}}
-.adm{margin-bottom:14px}.adm-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
-.adm input,.adm select,#manual,main>.section-head select{font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
-form.adm{display:flex;flex-direction:column;gap:10px}
-.adm-stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin:8px 0}.adm-stats b{display:block;font-size:20px}
-.receipt{display:block;max-width:100%;max-height:520px;margin:10px 0;border-radius:12px}
-.card-add input,.bill select{font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);min-width:0;flex:1 1 200px}
-.bill select{flex:0 0 auto}.bill h3{margin:18px 0 4px;font-size:16px}
