@@ -58,7 +58,6 @@ button{font:inherit}
 .btn.icon{padding:9px 10px}
 .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}.btn.ghost:hover{background:var(--accent-soft)}
 .btn.danger{background:var(--del);color:#fff}
-.btn.launch{background:#ffd166;color:#1a1300}.btn.launch:hover{background:#ffc53d}
 
 /* ---------- download menu ---------- */
 .dl{position:relative}
@@ -146,15 +145,6 @@ dialog h3{margin:0 0 14px;font-size:19px}
 .c-ad small{display:block}
 menu{display:flex;gap:8px;justify-content:flex-end;padding:0;margin:18px 0 0}
 .err{color:var(--del);font-weight:600}
-.launch-dlg{width:min(540px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow:auto}
-.launch-dlg form{display:flex;flex-direction:column;gap:13px}
-.launch-dlg label{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:14px}
-.launch-dlg label small{font-weight:500}
-.launch-dlg input,.launch-dlg select,.launch-dlg textarea{font:inherit;font-weight:500;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);width:100%}
-.launch-dlg input:focus,.launch-dlg select:focus,.launch-dlg textarea:focus{outline:2px solid var(--accent);outline-offset:0}
-.launch-dlg video{width:100%;max-height:280px;border-radius:12px;background:#000}
-.lprog{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600}
-.bar2{height:8px;background:var(--line);border-radius:99px;overflow:hidden}.bar2 i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
 
 /* ---------- login, toast, busy ---------- */
 .login{position:fixed;inset:0;z-index:60;background:linear-gradient(135deg,var(--hero-1),var(--hero-2) 55%,var(--hero-3));display:grid;place-items:center;padding:16px}
@@ -183,15 +173,6 @@ menu{display:flex;gap:8px;justify-content:flex-end;padding:0;margin:18px 0 0}
   .gtabs{padding:12px 12px 0}.gsingle{padding:12px 12px 0}
   .menu{right:auto;left:0;width:min(290px,calc(100vw - 32px))}
 }
-.goals{border:0;padding:0;margin:0;display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.goals legend{font-weight:700;font-size:14px;margin-bottom:8px;padding:0}
-.goal{position:relative;cursor:pointer}
-.goal input{position:absolute;opacity:0;pointer-events:none}
-.goal span{display:flex;flex-direction:column;gap:2px;border:2px solid var(--line);border-radius:14px;padding:14px;background:var(--bg);transition:border-color .15s,background .15s}
-.goal b{font-size:15.5px}.goal small{color:var(--muted);font-weight:500}
-.goal input:checked+span{border-color:var(--accent);background:var(--accent-soft)}
-.goal input:focus-visible+span{outline:3px solid #93b4ff;outline-offset:2px}
-.note{margin:0;padding:10px 12px;border-radius:12px;background:var(--accent-soft);font-size:14px}
 .kpis.results{margin-top:14px}
 .kpi.res .ic{background:#e3f6ea;color:#15803d}
 .stat.res b{color:var(--accent)}

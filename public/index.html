@@ -34,7 +34,6 @@
           <button id="applyDates" class="btn white sm">Ko'rsatish</button>
         </span>
       </div>
-      <button id="launchBtn" class="btn launch" hidden>🚀 Target yoqish</button>
       <button id="refresh" class="btn glass icon" title="Yangilash" aria-label="Yangilash">
         <svg viewBox="0 0 24 24" width="18" height="18"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </button>
@@ -93,42 +92,6 @@
   </form>
 </dialog>
 
-<dialog id="launchDlg" class="launch-dlg">
-  <form id="launchForm">
-    <h3>🚀 Target yoqish</h3>
-    <fieldset class="goals">
-      <legend>Qaysi maqsadda yoqmoqchisiz?</legend>
-      <label class="goal"><input type="radio" name="goal" value="perepiska" required><span><b>💬 Perepiska</b><small>Instagram'da yozishma</small></span></label>
-      <label class="goal"><input type="radio" name="goal" value="posesheniya" required><span><b>👁 Posesheniya</b><small>Profilga tashrif</small></span></label>
-    </fieldset>
-    <div id="lCampWrap" hidden>
-      <label>Kompaniya
-        <select id="lCamp" required></select>
-      </label>
-      <p id="lCampInfo" class="muted small"></p>
-    </div>
-    <label>Kreativ video
-      <input id="lVideo" type="file" accept="video/*" required>
-    </label>
-    <video id="lPreview" controls playsinline hidden></video>
-    <label>Reklama nomi <small class="muted">(ixtiyoriy)</small>
-      <input id="lTitle" type="text" maxlength="60" placeholder="Masalan: 6+1 oshxona komplekt">
-    </label>
-    <label>Reklama matni
-      <textarea id="lText" rows="5" required placeholder="Mijoz ko'radigan matn…"></textarea>
-    </label>
-    <label>Kunlik byudjet, $ <small class="muted">(kompaniya byudjetiga qo'shiladi)</small>
-      <input id="lBudget" type="number" min="0" step="1" required placeholder="5">
-    </label>
-    <p id="lBudgetInfo" class="note" hidden></p>
-    <div id="lProgress" class="lprog" hidden><div class="bar2"><i id="lBar"></i></div><span id="lStep"></span></div>
-    <p id="lErr" class="err" hidden></p>
-    <menu>
-      <button type="button" id="lCancel" class="btn ghost">Bekor qilish</button>
-      <button type="submit" id="lGo" class="btn">Target yoqish</button>
-    </menu>
-  </form>
-</dialog>
 
 <div id="login" class="login" hidden>
   <form id="loginForm" class="card">
