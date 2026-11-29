@@ -438,3 +438,24 @@ main section[id],main [id=videolar]{scroll-margin-top:70px}
 .sub-warn{margin:0 0 16px;padding:14px 18px;border-radius:14px;background:var(--del-bg);color:var(--del);font-weight:700}
 .sub-warn a{color:inherit}
 @media (max-width:720px){.quick-in{padding:8px 16px}}
+/* kunlik ssenariylar */
+.sc-best{display:flex;gap:14px;align-items:center;border-radius:14px;padding:12px 14px;background:var(--accent-soft);margin-bottom:14px}
+.sc-best img{width:52px;height:80px;object-fit:cover;border-radius:10px;flex:none}
+.sc-best small{display:block;color:var(--muted);font-size:12.5px;font-weight:600}.sc-best b{display:block;font-size:16px}.sc-best em{font-style:normal;font-size:13px;color:var(--muted)}
+.scr-list{display:flex;flex-direction:column;gap:10px}
+.scr{border:1px solid var(--line);border-radius:16px;background:var(--card);overflow:hidden}
+.scr summary{display:flex;gap:14px;align-items:center;padding:14px 16px;cursor:pointer;list-style:none}
+.scr summary::-webkit-details-marker{display:none}
+.scr[open] summary{border-bottom:1px solid var(--line);background:var(--bg)}
+.scr-n{width:34px;height:34px;border-radius:10px;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:800;flex:none}
+.scr-h small{display:block;color:var(--muted);font-size:12.5px;font-weight:700}.scr-h b{font-size:15.5px}
+.scr-body{padding:14px 16px 16px}
+.scr-meta{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.scr-scenes{list-style:none;padding:0;margin:0 0 12px;display:flex;flex-direction:column;gap:8px}
+.scr-scenes li{display:grid;grid-template-columns:78px 1fr;gap:12px;border-left:3px solid var(--accent);padding:6px 0 6px 12px}
+.scr-scenes p{margin:0 0 3px;font-size:14px;line-height:1.45}
+.scr-t{font-weight:800;font-size:13px;color:var(--accent);font-variant-numeric:tabular-nums}
+.scr-tips{margin:6px 0 12px;padding-left:18px;font-size:13.5px;color:var(--muted)}
+.scr-cap{border-radius:12px;background:var(--bg);padding:10px 12px;margin-bottom:12px;font-size:13.5px}
+.scr-cap pre{white-space:pre-wrap;font:inherit;margin:6px 0 0}
+@media (max-width:720px){.scr-scenes li{grid-template-columns:1fr;gap:2px}}

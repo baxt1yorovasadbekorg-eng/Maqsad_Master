@@ -77,6 +77,7 @@ async function load(fresh) {
     window.showFunnel?.(me, api);
     window.showInsights?.(me, api, data);
     window.showExtra?.(me, api, data);
+    window.showScripts?.(me, api, data);
     const b = $('#banner');
     if (j.mode === 'snapshot') { b.className = 'banner'; b.textContent = j.note || "Namuna rejimi: jonli ma'lumot uchun Meta token kerak."; b.hidden = false; }
     else b.hidden = true;
@@ -758,7 +759,7 @@ $('#launchForm').addEventListener('submit', async (e) => {
 });
 
 // ---------- tez o'tish menyusi: ko'rinib turgan bo'limlar ----------
-const QUICK = [['videolar', '🎬 Videolar'], ['goal', '🎯 Maqsad'], ['compare', '📊 Solishtirish'], ['audience', '👥 Auditoriya'], ['fatigue', '🔁 Charchash'], ['funnel', '🔻 Voronka'], ['spy', '🕵️ Raqobatchilar'], ['xarajat', '💵 Xarajat'], ['tariffs', '💳 Tarif']];
+const QUICK = [['videolar', '🎬 Videolar'], ['goal', '🎯 Maqsad'], ['compare', '📊 Solishtirish'], ['audience', '👥 Auditoriya'], ['fatigue', '🔁 Charchash'], ['funnel', '🔻 Voronka'], ['scripts', '🎬 Ssenariylar'], ['spy', '🕵️ Raqobatchilar'], ['xarajat', '💵 Xarajat'], ['tariffs', '💳 Tarif']];
 function buildQuick() {
   const nav = $('#quick'); if (!nav) return;
   const items = QUICK.filter(([id]) => { const el = document.getElementById(id); return el && !el.hidden && el.offsetParent !== null; });
