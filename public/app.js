@@ -63,6 +63,7 @@ async function load(fresh) {
     data = j; render();
     const b = $('#banner');
     if (j.mode === 'snapshot') { b.className = 'banner'; b.textContent = j.note || "Namuna rejimi: jonli ma'lumot uchun Meta token kerak."; b.hidden = false; }
+    else if (j.note) { b.className = 'banner'; b.textContent = '⏳ ' + j.note; b.hidden = false; }
     else b.hidden = true;
   } catch (e) {
     if (e.silent) return;
