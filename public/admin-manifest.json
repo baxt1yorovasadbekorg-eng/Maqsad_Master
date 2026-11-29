@@ -1,0 +1,17 @@
+{
+  "id": "/admin",
+  "name": "Hisobotchi Admin",
+  "short_name": "Admin",
+  "description": "Hisobotchi AI admin paneli: kabinetlar, to'lovlar, tariflar",
+  "start_url": "/admin",
+  "scope": "/admin",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "icons": [
+    { "src": "/admin-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/admin-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/admin-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

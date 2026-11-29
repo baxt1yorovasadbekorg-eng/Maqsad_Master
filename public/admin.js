@@ -13,7 +13,7 @@ const ICON = {
   key: 'M15 7a4 4 0 1 1-3.9 5H8v3H5v-3H3v-3h8.1A4 4 0 0 1 15 7z',
 };
 
-let pw = ''; try { pw = sessionStorage.getItem('adminpw') || ''; } catch {}
+let pw = ''; try { pw = localStorage.getItem('adminpw') || sessionStorage.getItem('adminpw') || ''; } catch {}
 let info = null;          // /api/admin/overview
 let remote = {};          // loyiha id -> to'lov ma'lumoti (overview) yoki null
 let orderFilter = 'pending';
@@ -238,7 +238,7 @@ document.addEventListener('click', (e) => {
 });
 document.addEventListener('submit', (e) => {
   const f = e.target; const d = Object.fromEntries(new FormData(f));
-  if (f.id === 'loginForm') { e.preventDefault(); pw = $('#pw').value.trim(); try { sessionStorage.setItem('adminpw', pw); } catch {} loadAll().catch((err) => { if (!err.silent) showLogin(err.message); }); return; }
+  if (f.id === 'loginForm') { e.preventDefault(); pw = $('#pw').value.trim(); try { localStorage.setItem('adminpw', pw); } catch {} loadAll().catch((err) => { if (!err.silent) showLogin(err.message); }); return; }
   e.preventDefault();
   const btn = f.querySelector('button[type=submit]'); if (btn) btn.disabled = true;
   const done = () => { if (btn) btn.disabled = false; };
@@ -247,7 +247,26 @@ document.addEventListener('submit', (e) => {
   if (f.dataset.pass) return act(() => api(`/api/admin/projects/${f.dataset.pass}/password`, { password: d.password }), 'Kabinet ulandi').finally(done);
   if (f.dataset.card) return act(() => api(`/api/admin/projects/${f.dataset.card}/remote/cards`, { number: d.number, name: d.name }), "Karta qo'shildi").finally(done);
 });
-$('#logout').addEventListener('click', () => { pw = ''; try { sessionStorage.removeItem('adminpw'); } catch {} showLogin(''); });
+$('#logout').addEventListener('click', () => { pw = ''; try { localStorage.removeItem('adminpw'); sessionStorage.removeItem('adminpw'); } catch {} showLogin(''); });
 window.addEventListener('hashchange', () => { if (info) route(); });
 
 if (pw) loadAll().catch((e) => { if (!e.silent) showLogin(e.message); }); else showLogin('');
+
+// ---------- ilova sifatida o'rnatish (telefon va kompyuter) ----------
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
+(() => {
+  const btn = $('#installApp'); if (!btn) return;
+  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  if (standalone) return;
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  let deferred = null;
+  if (ios) btn.hidden = false;
+  addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferred = e; btn.hidden = false; });
+  addEventListener('appinstalled', () => { btn.hidden = true; toast("Admin ilovasi o'rnatildi"); });
+  btn.addEventListener('click', async () => {
+    if (deferred) { deferred.prompt(); await deferred.userChoice.catch(() => {}); deferred = null; btn.hidden = true; return; }
+    if (ios) { $('#iosDlg').showModal(); return; }
+    toast("Brauzer menyusidan (⋮) \"Ilovani o'rnatish\" ni tanlang");
+  });
+  $('#iosDlg')?.addEventListener('click', (e) => { if (e.target.closest('[data-close]') || e.target.id === 'iosDlg') $('#iosDlg').close(); });
+})();

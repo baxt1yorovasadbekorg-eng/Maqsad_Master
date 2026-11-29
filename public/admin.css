@@ -127,3 +127,9 @@ a{color:var(--accent)}
   .rc{width:64px;height:64px}
 }
 @media (prefers-reduced-motion:reduce){.side{transition:none}}
+
+/* ilova o'rnatish */
+.side-install{background:#f59e0b!important;color:#0f172a!important;font-weight:800;margin-bottom:8px}
+.ios-dlg{padding:22px 24px;max-width:360px;border-radius:18px}
+.ios-dlg h3{margin:0 0 10px}
+.ios-dlg ol{padding-left:20px;line-height:1.7;margin:0}

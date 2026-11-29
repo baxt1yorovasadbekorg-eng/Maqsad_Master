@@ -5,6 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Hisobotchi Admin</title>
+<link rel="manifest" href="/admin-manifest.json">
+<meta name="theme-color" content="#0f172a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Admin">
+<link rel="apple-touch-icon" href="/admin-180.png">
+<link rel="icon" href="/admin-icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -18,6 +26,7 @@
       <div><b>Hisobotchi AI</b><small>Admin panel</small></div>
     </div>
     <nav id="nav" aria-label="Bo'limlar"></nav>
+    <button id="installApp" class="side-out side-install" type="button" hidden>📲 Ilova qilib o'rnatish</button>
     <button id="logout" class="side-out" type="button">Chiqish</button>
   </aside>
   <main class="main">
@@ -43,6 +52,10 @@
 
 <dialog id="imgDlg" class="img-dlg"><button class="x" type="button" data-close aria-label="Yopish">✕</button><img id="imgBig" alt="To'lov cheki"></dialog>
 <div id="toast" class="toast" role="status" hidden></div>
+<dialog id="iosDlg" class="img-dlg ios-dlg"><button class="x" type="button" data-close aria-label="Yopish">✕</button>
+  <h3>iPhone'ga o'rnatish</h3>
+  <ol><li>Safari'da pastdagi <b>Ulashish</b> (□↑) tugmasini bosing</li><li><b>"Bosh ekranga qo'shish"</b> (На экран «Домой») ni tanlang</li><li><b>Qo'shish</b> ni bosing — "Admin" ilovasi paydo bo'ladi</li></ol>
+</dialog>
 <script src="admin.js"></script>
 </body>
 </html>
