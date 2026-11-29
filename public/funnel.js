@@ -37,40 +37,71 @@
         <p>Prognoz: <b>≈${p.contacts.perepiska} perepiska + ≈${p.contacts.lid} lid</b></p>
         <ul>${p.fact.map((x) => `<li>${e(x)}</li>`).join('')}</ul><p class="f-verdict">${e(p.verdict)}</p></article>`).join('')}</div>
       <p class="note">${e(d.productNote)}</p>
-      <h3>Foyda kalkulyatori</h3>
-      <p class="muted sm">Facebook sotuvni ko'rsatmaydi. O'z raqamlaringizni kiriting.</p>
-      <div class="f-calc">${d.products.map((p) => `<div class="f-calc-box" data-p="${e(p.key)}"><h4>${e(p.name)}</h4>
-        <label>Murojaatlarning necha foizi sotib oladi, %<input type="number" min="0" max="100" step="0.1" inputmode="decimal" data-f="rate" value="${e(v[p.key]?.rate)}" placeholder="foiz"></label>
-        <label>Bitta sotuvdan foyda (reklamasiz), $<input type="number" min="0" step="1" inputmode="decimal" data-f="margin" value="${e(v[p.key]?.margin)}" placeholder="summa"></label>
-        <output></output></div>`).join('')}</div>
-      <p id="fTotal" class="f-total" hidden></p>
+      <h3>Sotuv va foyda kalkulyatori</h3>
+      <p class="muted sm">Facebook sotuvni ko'rmaydi. Oxirgi 30 kunda qaysi mahsulotdan nechta sotilganini va bittasidan qancha foyda qolishini yozing. Murojaatlar va reklama xarajati kabinetdan avtomatik olindi, xohlasangiz o'zgartiring.</p>
+      <div class="sc-top">
+        <label>Murojaatlar, 30 kun (perepiska + lid)<input type="number" min="0" step="1" data-g="contacts" value="${e(v.contacts ?? d.fact.contacts)}"></label>
+        <label>Reklama xarajati, 30 kun, $<input type="number" min="0" step="1" data-g="spend" value="${e(v.spend ?? Math.round(d.fact.spend))}"></label>
+      </div>
+      <div class="sc-table"><div class="sc-row sc-h"><span>Mahsulot</span><span>Sotildi, dona</span><span>Bittasidan foyda, $</span><span></span></div>
+        ${rows(v).map((r, i) => `<div class="sc-row" data-i="${i}"><input data-c="name" value="${e(r.name)}" placeholder="Mahsulot nomi" maxlength="40"><input type="number" min="0" step="1" data-c="sold" value="${e(r.sold)}" placeholder="0"><input type="number" min="0" step="1" data-c="profit" value="${e(r.profit)}" placeholder="0"><button type="button" class="btn ghost sm" data-del="${i}" aria-label="Olib tashlash">✕</button></div>`).join('')}
+      </div>
+      <button type="button" class="btn white sm" id="scAdd">+ Mahsulot qo'shish</button>
+      <div id="scOut" class="sc-out"></div>
       <h3>Nazorat qoidalari</h3><ol class="f-rules">${d.rules.map((x) => `<li>${e(x)}</li>`).join('')}</ol>
       <p class="muted sm">${e(d.disclaimer)}</p><p class="muted sm">Manba: ${e(d.source)}</p>`;
     box.hidden = false;
     calc();
   }
 
+  const DEF = [{ name: 'Oshxona mebeli', sold: '', profit: '' }, { name: 'Gostiniy (stol-stul)', sold: '', profit: '' }, { name: 'Yotoqxona', sold: '', profit: '' }, { name: 'Divan', sold: '', profit: '' }];
+  const rows = (v) => (Array.isArray(v.rows) && v.rows.length ? v.rows : DEF);
+  const n = (x) => Math.max(Number(x) || 0, 0);
+  const pct = (x) => (Math.round(x * 100) / 100).toLocaleString('en-US') + '%';
+  function read() {
+    const v = { budget: saved().budget };
+    for (const el of box.querySelectorAll('[data-g]')) v[el.dataset.g] = el.value;
+    v.rows = [...box.querySelectorAll('.sc-row[data-i]')].map((r) => ({ name: r.querySelector('[data-c=name]').value, sold: r.querySelector('[data-c=sold]').value, profit: r.querySelector('[data-c=profit]').value }));
+    return v;
+  }
   function calc() {
     if (!data) return;
-    const keep = { budget: saved().budget }; let total = 0; let filled = 0;
-    for (const p of data.products) {
-      const el = box.querySelector(`[data-p="${p.key}"]`);
-      const rate = el.querySelector('[data-f=rate]').value; const margin = el.querySelector('[data-f=margin]').value;
-      keep[p.key] = { rate, margin };
-      const out = el.querySelector('output');
-      if (rate === '' || margin === '') { out.textContent = "Ikkala raqamni kiriting."; continue; }
-      const sales = Math.floor(((p.contacts.perepiska + p.contacts.lid) * Math.min(Math.max(Number(rate), 0), 100)) / 100);
-      const ad = p.perepiska + p.lid + data.shared / data.products.length;
-      const net = sales * Number(margin) - ad;
-      total += net; filled++;
-      out.innerHTML = `≈<b>${sales}</b> sotuv · reklama ${usd(ad)} · reklamadan keyin <b class="${net >= 0 ? 'plus' : 'minus'}">${usd(net)}</b>`;
-    }
-    const t = box.querySelector('#fTotal');
-    t.hidden = filled !== data.products.length;
-    t.innerHTML = `Oylik jami, reklama xarajati ayirilgandan keyin: <b>${usd(total)}</b>`;
-    try { localStorage.setItem('funnelCalc', JSON.stringify(keep)); } catch {}
+    const v = read();
+    try { localStorage.setItem('funnelCalc', JSON.stringify(v)); } catch {}
+    const out = box.querySelector('#scOut');
+    const contacts = n(v.contacts); const spend = n(v.spend);
+    const list = v.rows.filter((r) => n(r.sold) > 0);
+    const sales = list.reduce((s, r) => s + n(r.sold), 0);
+    if (!sales) { out.innerHTML = '<p class="muted">Kamida bitta mahsulotga nechta sotilganini yozing.</p>'; return; }
+    const gross = list.reduce((s, r) => s + n(r.sold) * n(r.profit), 0);
+    const net = gross - spend;
+    const conv = contacts ? (sales / contacts) * 100 : 0;
+    const perSale = spend / sales;
+    const avgProfit = gross / sales;
+    // prognoz: voronka byudjetida kutilgan murojaatlar × hozirgi konversiya
+    // murojaat narxi siz kiritgan raqamlardan (xarajat / murojaat), bo'lmasa voronka prognozidan
+    const fc = spend && contacts ? (contacts / spend) * data.budget : data.fact.forecastContacts;
+    const fSales = (fc * conv) / 100; const fNet = fSales * avgProfit - data.budget;
+    out.innerHTML = `<div class="sc-kpis">
+        <div><small>Jami sotuv</small><b>${sales} ta</b></div>
+        <div><small>Konversiya (murojaatdan sotuvga)</small><b>${pct(conv)}</b><em>${contacts ? `har ${Math.round(contacts / sales)} ta murojaatdan 1 ta sotuv` : ''}</em></div>
+        <div><small>Bitta sotuvga reklama</small><b>$${perSale.toFixed(2)}</b></div>
+        <div><small>Foyda (reklamasiz)</small><b>${usd(gross)}</b></div>
+        <div><small>Reklamadan keyingi sof foyda</small><b class="${net >= 0 ? 'plus' : 'minus'}">${usd(net)}</b><em>${spend ? `har 1$ reklamaga ${(gross / spend).toFixed(1)}$ foyda` : ''}</em></div>
+      </div>
+      <div class="sc-bars">${list.sort((a, b) => n(b.sold) - n(a.sold)).map((r) => `<div><span>${e(r.name || 'Mahsulot')}</span><i style="width:${Math.max(6, (n(r.sold) / sales) * 100)}%"></i><b>${n(r.sold)} ta · ${usd(n(r.sold) * n(r.profit))}</b></div>`).join('')}</div>
+      <p class="f-total">Prognoz: oyiga ${usd(data.budget)} byudjetda ≈${Math.round(fc)} murojaat → ≈<b>${Math.round(fSales)} ta sotuv</b> → sof foyda ≈<b class="${fNet >= 0 ? 'plus' : 'minus'}">${usd(fNet)}</b></p>`;
   }
   box.addEventListener('input', (ev) => { if (ev.target.id !== 'fBudget') calc(); });
+  box.addEventListener('click', (ev) => {
+    const d = ev.target.closest('[data-del]');
+    if (ev.target.id !== 'scAdd' && !d) return;
+    const v = read();
+    if (d) v.rows.splice(Number(d.dataset.del), 1); else v.rows.push({ name: '', sold: '', profit: '' });
+    if (!v.rows.length) v.rows.push({ name: '', sold: '', profit: '' });
+    try { localStorage.setItem('funnelCalc', JSON.stringify(v)); } catch {}
+    draw(window.__me);
+  });
   box.addEventListener('click', async (ev) => {
     if (ev.target.id !== 'fApply') return;
     const b = Math.min(Math.max(Number(box.querySelector('#fBudget').value) || 1000, 100), 100000);
