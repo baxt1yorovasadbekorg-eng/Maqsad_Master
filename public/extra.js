@@ -4,28 +4,30 @@
   const cmpBox = document.getElementById('compare');
   const audBox = document.getElementById('audience');
   const goalBox = document.getElementById('goal');
+  const fatBox = document.getElementById('fatigue');
   const e = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const usd = (v) => (v == null ? '—' : '$' + Number(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
   const int = (v) => Number(v || 0).toLocaleString('en-US');
   const pct = (a, b) => (b ? Math.round((a / b) * 1000) / 10 : 0);
   const dm = (d) => `${d.slice(8, 10)}.${d.slice(5, 7)}`;
-  const lock = (title, text) => `<div class="f-lock"><div><h2>🔒 ${title}</h2><p class="muted">${text}</p></div><a class="btn" href="#tariffs">Pro tarifi</a></div>`;
+  const lock = (title, text) => `<div class="f-lock"><div><h2>🔒 ${title}</h2><p class="muted">${text}</p></div><a class="btn" href="#tariffs">Max tarifi</a></div>`;
   const AGE = { Unknown: "Noma'lum", unknown: "Noma'lum" };
   let api = null; let lastKey = ''; let aud = null; let tab = 'age'; let region = '';
 
   window.showExtra = (me, a, data) => {
     api = a;
     if (!data || data.mode !== 'live') { cmpBox.hidden = audBox.hidden = true; return; }
-    if (me && !me.perms.money) {
+    if (me && !me.perms.funnel) {
       cmpBox.innerHTML = lock('Davrlarni solishtirish', "Tanlangan davr oldingi davrga nisbatan qanchaga o'sgani yoki tushgani."); cmpBox.hidden = false;
-      audBox.innerHTML = lock('Auditoriya tahlili', 'Qaysi yosh, jins va viloyatdan murojaat ko\'p va arzon kelyapti.'); audBox.hidden = false;
+      audBox.innerHTML = lock('Auditoriya tahlili', 'Qaysi yosh, jins, viloyat va soatlarda murojaat ko\'p va arzon kelyapti.'); audBox.hidden = false;
+      fatBox.innerHTML = lock('Video charchashi', "Odamlar ko'p ko'rib, natijasi tushayotgan videolar: qaysi birini yangilash kerak."); fatBox.hidden = false;
       lastKey = ''; return;
     }
     const q = new URLSearchParams({ range: data.range.key });
     if (data.range.key === 'custom') { q.set('since', data.range.since); q.set('until', data.range.until); }
     const key = q.toString();
     if (key === lastKey) return;
-    lastKey = key; loadCompare(key); loadAudience(key);
+    lastKey = key; loadCompare(key); loadAudience(key); loadFatigue();
     if (!me || me.perms.funnel) loadGoal(data.canEdit); else goalBox.hidden = true;
   };
 
@@ -123,6 +125,40 @@
       ${list.some((x) => x.contacts) ? '' : '<p class="muted sm">Meta viloyatlar bo\'yicha perepiska sonini bermaydi: viloyatlar xarajat va ko\'rishlar bo\'yicha solishtiriladi.</p>'}`;
   }
 
+  // kun soatlari: murojaatlar ustunlari va eng yaxshi soatlar
+  function hourView() {
+    const hs = aud.hours || [];
+    const total = hs.reduce((s, h) => s + h.contacts, 0);
+    if (!total) return '<p class="muted">Bu davrda soatlar bo\'yicha murojaat ma\'lumoti yo\'q.</p>';
+    const max = Math.max(...hs.map((h) => h.contacts), 1);
+    const min = Math.max(3, total * 0.02);
+    const cheap = hs.filter((h) => h.cost && h.contacts >= min).sort((a, b) => a.cost - b.cost).slice(0, 3);
+    const busy = [...hs].sort((a, b) => b.contacts - a.contacts).slice(0, 3);
+    const ch = new Set(cheap.map((h) => h.hour));
+    return `<div class="aud-sum">
+        <div><small>Eng ko'p murojaat</small><b>${busy.map((h) => h.label.slice(0, 2)).join(', ')} soatlar</b><em>${pct(busy.reduce((s, h) => s + h.contacts, 0), total)}% murojaat shu 3 soatda</em></div>
+        <div><small>Eng arzon murojaat</small><b>${cheap.map((h) => h.label.slice(0, 2)).join(', ')} soatlar</b><em>${cheap.map((h) => usd(h.cost)).join(' · ')}</em></div>
+      </div>
+      <div class="hours">${hs.map((h) => `<div class="hcol${ch.has(h.hour) ? ' cheap' : ''}" title="${h.label}: ${int(h.contacts)} murojaat, ${h.cost != null ? usd(h.cost) : '—'}">
+        <span class="hv">${h.contacts ? int(h.contacts) : ''}</span><i style="height:${Math.max(2, (h.contacts / max) * 100)}%"></i><span class="hl">${h.label.slice(0, 2)}</span></div>`).join('')}</div>
+      <p class="muted sm">Yashil ustunlar: murojaat eng arzon bo'lgan soatlar. Vaqt reklama kabineti soat mintaqasida.</p>`;
+  }
+
+  // ---------- video charchashi ----------
+  async function loadFatigue() {
+    fatBox.hidden = false; fatBox.innerHTML = '<div class="sec-h"><h2>🔁 Video charchashi</h2></div><p class="muted">Tekshirilmoqda…</p>';
+    try {
+      const f = await api('/api/fatigue');
+      fatBox.innerHTML = `<div class="sec-h"><h2>🔁 Video charchashi</h2><span class="pill">${dm(f.cur.since)}–${dm(f.cur.until)} va oldingi 7 kun</span></div>
+        <p class="muted sm">Odamlar ko'p ko'rgan (chastota 2.5+) va murojaat narxi oshgan yoki bosishlar kamaygan videolar. Ularni yangi video bilan almashtiring.</p>
+        ${f.list.length ? `<table class="aud-t"><thead><tr><th>Video</th><th>Chastota</th><th>Murojaat narxi</th><th>O'zgarish</th><th>CTR</th></tr></thead><tbody>
+          ${f.list.map((v) => `<tr><td><b>${e(v.name)}</b><br><small class="muted">${e(v.campaign)}</small></td><td>${v.frequency}</td>
+            <td>${v.cost != null ? usd(v.cost) : '—'} <small class="muted">(oldin ${usd(v.prevCost)})</small></td>
+            <td><span class="chg down">▲ ${v.costUp}%</span></td><td>${v.ctr}% <small class="muted">(oldin ${v.prevCtr}%)</small></td></tr>`).join('')}
+          </tbody></table>` : '<div class="fat-ok">✅ Hozircha charchagan video yo\'q: hamma videolar natija beryapti.</div>'}`;
+    } catch (err) { fatBox.innerHTML = `<div class="sec-h"><h2>🔁 Video charchashi</h2></div><p class="muted">${e(err.message)}</p>`; }
+  }
+
   function drawAudience() {
     const ages = aud.ages.filter((x) => x.contacts || x.spend); const gs = aud.genders.filter((x) => x.contacts || x.spend);
     const total = ages.reduce((s, x) => s + x.contacts, 0);
@@ -140,8 +176,9 @@
         <button type="button" role="tab" class="tabb ${tab === 'age' ? 'on' : ''}" data-tab="age">Yosh</button>
         <button type="button" role="tab" class="tabb ${tab === 'gender' ? 'on' : ''}" data-tab="gender">Jins</button>
         <button type="button" role="tab" class="tabb ${tab === 'region' ? 'on' : ''}" data-tab="region">Viloyat</button>
+        <button type="button" role="tab" class="tabb ${tab === 'hour' ? 'on' : ''}" data-tab="hour">Soatlar</button>
       </div>
-      <div class="aud-body">${tab === 'age' ? segTable(aud.ages) : tab === 'gender' ? segTable(aud.genders) : regionView()}</div>`;
+      <div class="aud-body">${tab === 'age' ? segTable(aud.ages) : tab === 'gender' ? segTable(aud.genders) : tab === 'hour' ? hourView() : regionView()}</div>`;
   }
 
   audBox.addEventListener('click', (ev) => {

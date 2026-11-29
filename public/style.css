@@ -417,3 +417,13 @@ body.locked .funnel,body.locked .kpis,body.locked .chart-card,body.locked .secti
 .goal-form{display:flex;gap:8px;align-items:center;margin-top:6px}
 .goal-form input{width:170px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;background:transparent;color:inherit}
 .pill.ok{background:var(--ok-bg);color:var(--ok)}.pill.warn{background:var(--del-bg);color:var(--del)}
+
+/* soatlar */
+.hours{display:grid;grid-template-columns:repeat(24,1fr);gap:4px;align-items:end;height:220px;padding:8px 0 0;margin:6px 0 8px}
+.hcol{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px;min-width:0}
+.hcol i{display:block;width:100%;border-radius:6px 6px 2px 2px;background:linear-gradient(180deg,#60a5fa,var(--accent))}
+.hcol.cheap i{background:linear-gradient(180deg,#4ade80,#16a34a)}
+.hv{font-size:10.5px;font-weight:800;color:var(--muted);font-variant-numeric:tabular-nums}
+.hl{font-size:11px;color:var(--muted);font-weight:700}
+.fat-ok{padding:16px 18px;border-radius:14px;background:var(--ok-bg);color:var(--ok);font-weight:700}
+@media (max-width:720px){.hours{gap:2px;height:180px}.hv{display:none}.hl{font-size:9px}}
