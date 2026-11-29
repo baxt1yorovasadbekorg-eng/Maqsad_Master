@@ -3,6 +3,7 @@
 (() => {
   const cmpBox = document.getElementById('compare');
   const audBox = document.getElementById('audience');
+  const goalBox = document.getElementById('goal');
   const e = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const usd = (v) => (v == null ? '—' : '$' + Number(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
   const int = (v) => Number(v || 0).toLocaleString('en-US');
@@ -25,7 +26,41 @@
     const key = q.toString();
     if (key === lastKey) return;
     lastKey = key; loadCompare(key); loadAudience(key);
+    if (!me || me.perms.funnel) loadGoal(data.canEdit); else goalBox.hidden = true;
   };
+
+  // ---------- oylik maqsad ----------
+  const MONTHS = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr'];
+  let canEditGoal = false;
+  async function loadGoal(canEdit) {
+    canEditGoal = canEdit;
+    try { drawGoal(await api('/api/goal')); } catch (err) { goalBox.hidden = true; }
+  }
+  function drawGoal(g) {
+    goalBox.hidden = false;
+    const mName = MONTHS[Number(g.month.slice(5, 7)) - 1];
+    const form = canEditGoal ? `<form id="goalForm" class="goal-form"><input name="target" type="number" min="0" step="10" inputmode="numeric" placeholder="masalan 1500" value="${g.target || ''}"><button class="btn sm" type="submit">${g.target ? "O'zgartirish" : 'Saqlash'}</button></form>` : '';
+    if (!g.target) {
+      goalBox.innerHTML = `<div class="sec-h"><h2>🎯 Oylik maqsad</h2></div><p class="muted">${mName} oyi uchun nechta murojaat (perepiska + lid) kerakligini yozing: sayt va Telegram hisobot har kuni qancha qolganini ko'rsatadi.</p>${form}`;
+      return;
+    }
+    goalBox.innerHTML = `<div class="sec-h"><h2>🎯 Oylik maqsad · ${mName}</h2><span class="pill ${g.onTrack ? 'ok' : 'warn'}">${g.onTrack ? '✅ Rejada' : '⚠️ Rejadan ortda'}</span></div>
+      <div class="goal-top"><b>${int(g.done)}</b><span>/ ${int(g.target)} murojaat</span><em>${g.pct}%</em></div>
+      <div class="goal-bar"><i style="width:${Math.min(g.pct, 100)}%"></i></div>
+      <div class="goal-grid">
+        <div><small>Qoldi</small><b>${int(g.left)} ta</b></div>
+        <div><small>Oy tugashiga</small><b>${g.daysLeft} kun</b></div>
+        <div><small>Kuniga kerak</small><b>${int(g.perDay)} ta</b></div>
+        <div><small>Shu oy sarflandi</small><b>${usd(g.spend)}</b></div>
+      </div>${form}`;
+  }
+  document.addEventListener('submit', async (ev) => {
+    if (ev.target.id !== 'goalForm') return;
+    ev.preventDefault();
+    const target = new FormData(ev.target).get('target');
+    try { drawGoal(await api('/api/goal', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ target }) })); window.toast?.('Maqsad saqlandi'); }
+    catch (err) { window.toast?.(err.message); }
+  });
 
   // ---------- solishtirish ----------
   async function loadCompare(q) {
