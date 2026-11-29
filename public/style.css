@@ -325,3 +325,7 @@ body.locked .funnel,body.locked .kpis,body.locked .chart-card,body.locked .secti
 .spy-thumb .play{position:absolute;inset:0;margin:auto;width:54px;height:54px;border-radius:50%;background:rgba(0,0,0,.55)}
 .spy-thumb .play::after{content:"";position:absolute;left:21px;top:16px;border-left:16px solid #fff;border-top:11px solid transparent;border-bottom:11px solid transparent}
 .pill.p-chat{background:#e7f8ef;color:#13804b}.pill.p-visit{background:#f3e8ff;color:#7c3aed}.pill.p-lead{background:#fff4e0;color:#b45309}.pill.p-site{background:#e0f2fe;color:#0369a1}
+
+.thumb.framed{background:#fff}
+.thumb.framed iframe{position:absolute;inset:0;width:100%;height:100%;border:0;z-index:3}
+.thumb.framed img,.thumb.framed .play,.thumb.framed .tspend{display:none}

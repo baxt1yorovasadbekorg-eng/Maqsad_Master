@@ -232,8 +232,15 @@ document.addEventListener('click', async (e) => {
   document.querySelectorAll('.thumb.playing video').forEach((v) => v.pause());
   th.classList.add('loading');
   try {
-    if (!videoSrc[vid]) videoSrc[vid] = await api(`/api/video/${vid}`);
+    if (!videoSrc[vid]) videoSrc[vid] = await api(`/api/video/${vid}?ad=${encodeURIComponent(th.dataset.ad || '')}`);
     const v = videoSrc[vid];
+    if (!v.src && v.iframe) {
+      // Facebookning rasmiy reklama ko'rinishi: video sayt ichida o'ynaydi
+      const f = document.createElement('iframe');
+      f.src = v.iframe; f.allow = 'autoplay; encrypted-media; fullscreen'; f.setAttribute('scrolling', 'no'); f.title = 'Reklama videosi';
+      th.classList.add('playing', 'framed'); th.appendChild(f);
+      return;
+    }
     if (!v.src) {
       if (v.permalink) { window.open(v.permalink, '_blank', 'noopener'); return; }
       return toast('Video manbasi Facebookda yopiq');

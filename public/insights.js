@@ -55,19 +55,10 @@
   }
 
   // ---------- raqobatchilar ----------
-  async function loadSpy() {
+  function loadSpy() {
     spyReady = true; spyBox.hidden = false;
-    spyBox.innerHTML = `<div class="f-head"><div><h2>Raqobatchilar analitikasi</h2><p class="muted sm">Mebel sohasida O'zbekistonda hozir eng ko'p reklama berayotganlar (Meta reklama kutubxonasidan).</p></div><span class="pill">Max tarifi</span></div>
-      <form class="spy-search" id="spySearch"><input name="name" placeholder="Raqobatchi nomi, masalan: Comfort mebel" maxlength="80" required><button class="btn" type="submit">Analitika</button></form>
-      <div id="spyTop" class="spy-grid"><p class="muted">Raqobatchilar qidirilmoqda…</p></div>`;
-    try {
-      const { list } = await api('/api/spy/top');
-      spyBox.querySelector('#spyTop').innerHTML = list.length ? list.map((c, i) => `<article class="spy-card">
-        <div class="spy-rank">${i + 1}</div><div class="spy-main"><b>${e(c.name)}</b>
-        <small class="muted">${c.activeAds} ta faol reklama${c.runningDays != null ? ` · ${c.runningDays} kundan beri` : ''}</small></div>
-        <button class="btn sm" type="button" data-spy-page="${e(c.pageId)}" data-spy-name="${e(c.name)}">Reklama analitikasi</button></article>`).join('')
-        : '<p class="muted">Hozircha faol raqobatchi topilmadi.</p>';
-    } catch (err) { spyBox.querySelector('#spyTop').innerHTML = `<p class="muted">${e(err.message)}</p>`; }
+    spyBox.innerHTML = `<div class="f-head"><div><h2>Raqobatchilar analitikasi</h2><p class="muted sm">Istalgan mebel do'konining nomini yozing: uning hozir ishlayotgan reklamalari Meta reklama kutubxonasidan chiqadi.</p></div><span class="pill">Max tarifi</span></div>
+      <form class="spy-search" id="spySearch"><input name="name" placeholder="Do'kon nomi, masalan: Mebel Lux" maxlength="80" required><button class="btn" type="submit">Analitika</button></form>`;
   }
 
   const dlg = document.createElement('dialog');
@@ -109,6 +100,13 @@
     dlg.showModal();
     try {
       const d = await api('/api/spy/analyze?' + new URLSearchParams(page ? { page } : { name }));
+      if (!d.activeAds) {
+        dlg.innerHTML = `<div class="spy-dlg-head"><h2>${e(name)}</h2><button class="btn ghost sm" type="button" data-close>✕</button></div>
+          <p>Meta'ning ochiq API'si bu do'konning O'zbekistondagi reklamalarini bermadi (Meta API orqali asosan Yevropada ham ko'rsatilgan reklamalarni beradi).</p>
+          <p>Reklamalarni Meta reklama kutubxonasining o'zida ko'rishingiz mumkin:</p>
+          <p><a class="btn" href="${e(d.libraryLink)}" target="_blank" rel="noopener">"${e(name)}" reklamalarini kutubxonada ochish ↗</a></p>`;
+        return;
+      }
       const plats = Object.entries(d.platforms).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${PLAT[k] || k} ${v}`).join(' · ');
       dlg.innerHTML = `<div class="spy-dlg-head"><div><h2>${e(d.name)}</h2><p class="muted sm">Reklama analitikasi · O'zbekiston · faol reklamalar</p></div><button class="btn ghost sm" type="button" data-close>✕</button></div>
         <div class="spy-kpis">
