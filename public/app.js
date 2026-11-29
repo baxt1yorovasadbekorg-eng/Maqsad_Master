@@ -22,6 +22,12 @@ let data = null;
 const selectedGroup = {};
 let pw = '';
 try { pw = sessionStorage.getItem('pw') || ''; } catch {}
+// admin panel kabineti: parol manzil oxirida (#k=...) keladi va darhol manzildan olib tashlanadi
+if (location.hash.startsWith('#k=')) {
+  try { pw = decodeURIComponent(location.hash.slice(3)); sessionStorage.setItem('pw', pw); } catch {}
+  history.replaceState(null, '', location.pathname + location.search);
+}
+if (new URLSearchParams(location.search).has('embed')) document.documentElement.classList.add('embed');
 
 async function api(path, opts = {}) {
   const res = await fetch(path, { ...opts, headers: { ...(opts.headers || {}), 'X-Site-Password': pw } });
