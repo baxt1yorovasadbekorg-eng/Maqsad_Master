@@ -1,58 +1,18 @@
 'use strict';
 // Max tarifi: baxtiyorov.ai (jonli AI yordamchi) va raqobatchilar analitikasi.
 (() => {
-  const aiBox = document.getElementById('ai');
   const spyBox = document.getElementById('spy');
   const e = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const lock = (title, text) => `<div class="f-lock"><div><h2>🔒 ${title}</h2><p class="muted">${text}</p></div><a class="btn" href="#tariffs">Tariflarni ko'rish</a></div>`;
   const PLAT = { facebook: 'Facebook', instagram: 'Instagram', messenger: 'Messenger', audience_network: 'Audience Network', threads: 'Threads' };
-  let api = null; let me = null; let chatReady = false; let spyReady = false;
-  let history = [];
-  try { history = JSON.parse(sessionStorage.getItem('aiChat')) || []; } catch {}
-  const keep = () => { try { sessionStorage.setItem('aiChat', JSON.stringify(history.slice(-30))); } catch {} };
+  let api = null; let me = null; let spyReady = false;
 
   window.showInsights = (m, a) => {
     me = m; api = a;
-    if (!me) { aiBox.hidden = true; spyBox.hidden = true; return; }
-    aiBox.hidden = true; // AI yordamchi hozircha o'chirilgan
-    if (false) { aiBox.innerHTML = lock('baxtiyorov.ai', 'Reklamangiz bo\'yicha istalgan savolga jonli javob beradigan AI yordamchi. Max tarifida.'); aiBox.hidden = false; chatReady = false; }
-    else if (!chatReady) drawChat();
+    if (!me) { spyBox.hidden = true; return; }
     if (!me.perms.spy) { spyBox.innerHTML = lock('Raqobatchilar analitikasi', "Mebel sohasidagi eng katta raqobatchilar: qaysi mahsulotga, qanday reklama berayapti. Max tarifida."); spyBox.hidden = false; spyReady = false; }
     else if (!spyReady) loadSpy();
   };
-
-  // ---------- baxtiyorov.ai ----------
-  const SUGGEST = ['Kecha reklama qanday ishladi?', "Qaysi video eng yaxshi natija beryapti?", "Perepiska narxini qanday arzonlashtirsam bo'ladi?", 'Comfort mebel qanday reklama berayapti?'];
-  const fmt = (t) => e(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>');
-  function drawChat() {
-    chatReady = true; aiBox.hidden = false;
-    aiBox.innerHTML = `<div class="f-head"><div class="ai-brand"><span class="ai-logo">b.ai</span><div><h2>baxtiyorov.ai</h2><p class="muted sm">Reklamangiz bo'yicha istalgan savol bering: javob kabinetingizning jonli ma'lumotidan.</p></div></div>
-      <div class="row-gap"><span class="pill">Max tarifi</span><button class="btn white sm" id="aiClear" type="button">Yangi suhbat</button></div></div>
-      <div class="chat" id="chatLog" aria-live="polite"></div>
-      <div class="chips" id="chatChips">${SUGGEST.map((s) => `<button type="button" class="chip">${e(s)}</button>`).join('')}</div>
-      <form class="chat-form" id="chatForm"><textarea id="chatIn" rows="1" maxlength="2000" placeholder="Savolingizni yozing…" required></textarea><button class="btn" type="submit" id="chatSend">Yuborish</button></form>
-      <p class="muted sm">baxtiyorov.ai Facebookda hech narsani o'zgartirmaydi. U faqat maslahat beradi, amallarni o'zingiz bajarasiz.</p>`;
-    renderLog();
-  }
-  function renderLog(pending) {
-    const log = aiBox.querySelector('#chatLog');
-    if (!log) return;
-    log.innerHTML = (history.length ? history : [{ role: 'assistant', content: "Salom! Men baxtiyorov.ai. Reklama natijalari, videolar, byudjet yoki raqobatchilar haqida so'rang." }])
-      .map((m) => `<div class="msg ${m.role === 'user' ? 'me' : 'bot'}">${fmt(m.content)}</div>`).join('')
-      + (pending ? '<div class="msg bot typing"><i></i><i></i><i></i></div>' : '');
-    log.scrollTop = log.scrollHeight;
-    aiBox.querySelector('#chatChips').hidden = history.length > 0;
-  }
-  async function ask(q) {
-    q = q.trim(); if (!q) return;
-    history.push({ role: 'user', content: q }); keep(); renderLog(true);
-    const btn = aiBox.querySelector('#chatSend'); btn.disabled = true;
-    try {
-      const r = await api('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ messages: history }) });
-      history.push({ role: 'assistant', content: r.text });
-    } catch (err) { history.push({ role: 'assistant', content: '⚠️ ' + err.message }); }
-    keep(); renderLog(); btn.disabled = false;
-  }
 
   // ---------- raqobatchilar ----------
   function loadSpy() {
@@ -129,16 +89,9 @@
   }
 
   document.addEventListener('submit', (ev) => {
-    if (ev.target.id === 'chatForm') { ev.preventDefault(); const i = aiBox.querySelector('#chatIn'); const q = i.value; i.value = ''; ask(q); }
     if (ev.target.id === 'spySearch') { ev.preventDefault(); const n = new FormData(ev.target).get('name'); if (String(n).trim()) openSpy('', String(n).trim()); }
   });
-  document.addEventListener('keydown', (ev) => {
-    if (ev.target.id === 'chatIn' && ev.key === 'Enter' && !ev.shiftKey) { ev.preventDefault(); aiBox.querySelector('#chatForm').requestSubmit(); }
-  });
   document.addEventListener('click', (ev) => {
-    const chip = ev.target.closest('.chip');
-    if (chip && aiBox.contains(chip)) return ask(chip.textContent);
-    if (ev.target.id === 'aiClear') { history = []; keep(); return renderLog(); }
     const s = ev.target.closest('[data-spy-page]');
     if (s) return openSpy(s.dataset.spyPage, s.dataset.spyName);
     if (ev.target.id === 'spyMore') return more();
