@@ -52,12 +52,17 @@
         const max = Math.max(...list.map((x) => x.contacts), 1);
         return list.map((x) => `<div class="aud-row"><span>${e(x.label)}</span><i style="width:${Math.max(3, (x.contacts / max) * 100)}%"></i><b>${int(x.contacts)}</b><em>${x.cost != null ? usd(x.cost) : '—'}</em></div>`).join('') || '<p class="muted sm">Ma\'lumot yo\'q</p>';
       };
+      const spendBars = (list) => {
+        const max = Math.max(...list.map((x) => x.spend), 1);
+        return list.map((x) => `<div class="aud-row"><span>${e(x.label)}</span><i style="width:${Math.max(3, (x.spend / max) * 100)}%"></i><b>${usd(x.spend)}</b><em>${int(x.impressions)}</em></div>`).join('');
+      };
       audBox.innerHTML = `<div class="f-head"><div><h2>Auditoriya tahlili</h2><p class="muted sm">Murojaatlar soni (perepiska + lid) va bitta murojaat narxi</p></div></div>
         ${d.best ? `<p class="note">💡 ${e(d.best)}</p>` : ''}
         <div class="aud-grid">
           <div><h3>Yosh</h3><div class="aud-h"><span></span><span></span><b>Murojaat</b><em>Narxi</em></div>${bars(d.ages)}</div>
           <div><h3>Jins</h3><div class="aud-h"><span></span><span></span><b>Murojaat</b><em>Narxi</em></div>${bars(d.genders)}</div>
-          <div><h3>Viloyat</h3><div class="aud-h"><span></span><span></span><b>Murojaat</b><em>Narxi</em></div>${bars(d.regions)}</div>
+          ${d.regions.some((x) => x.contacts) ? `<div><h3>Viloyat</h3><div class="aud-h"><span></span><span></span><b>Murojaat</b><em>Narxi</em></div>${bars(d.regions)}</div>`
+            : `<div><h3>Viloyat</h3><div class="aud-h"><span></span><span></span><b>Xarajat</b><em>Ko'rish</em></div>${spendBars(d.regions)}<p class="muted sm">Meta viloyat bo'yicha perepiska sonini bermaydi, shuning uchun xarajat ko'rsatildi.</p></div>`}
         </div>`;
     } catch (err) { audBox.innerHTML = `<h2>Auditoriya tahlili</h2><p class="muted">${e(err.message)}</p>`; }
   }
