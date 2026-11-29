@@ -33,6 +33,7 @@ Ikkita servis, ikkalasi `uyum-tariflar` tarmog'idan ishlaydi:
 | `TZ_NAME` | Asia/Tashkent |
 | `ANTHROPIC_API_KEY` | baxtiyorov.ai uchun Claude API kaliti (o'zingiz qo'yasiz) |
 | `AI_MODEL` | ixtiyoriy, standart `claude-opus-5-5` |
+| `ADLIB_ACCESS_TOKEN` | raqobatchilar uchun shaxsiy Facebook tokeni (Ad Library API ruxsati bor akkauntdan) |
 
 **admin** — admin panel (doimiy disk: `/data`)
 
