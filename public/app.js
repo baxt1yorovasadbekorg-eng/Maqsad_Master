@@ -80,6 +80,7 @@ async function load(fresh) {
     window.showScripts?.(me, api, data);
     const b = $('#banner');
     if (j.mode === 'snapshot') { b.className = 'banner'; b.textContent = j.note || "Namuna rejimi: jonli ma'lumot uchun Meta token kerak."; b.hidden = false; }
+    else if (j.note) { b.className = 'banner'; b.textContent = '⏳ ' + j.note; b.hidden = false; }
     else b.hidden = true;
   } catch (e) {
     if (e.silent) return;
@@ -435,7 +436,7 @@ setInterval(async () => {
   if (document.hidden || me?.billing?.lastOrder?.status !== 'pending') return;
   try { await refreshMe(); if (me.billing.lastOrder.status !== 'pending') { toast(me.billing.lastOrder.status === 'approved' ? 'Tarif faollashtirildi ✓' : 'Chek tasdiqlanmadi'); load(true); } } catch {}
 }, 15_000);
-setInterval(() => !document.hidden && !document.querySelector('dialog[open]') && !document.querySelector('.thumb.playing') && load(), 5 * 60_000);
+setInterval(() => !document.hidden && !document.querySelector('dialog[open]') && !document.querySelector('.thumb.playing') && load(), 15 * 60_000);
 load();
 
 // ---------- yuklab olish: Excel / PowerPoint / PDF ----------
