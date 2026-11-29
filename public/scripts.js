@@ -22,7 +22,7 @@
     catch (err) { box.innerHTML = `<div class="sec-h"><h2>🎬 Kunlik ssenariylar</h2></div><p class="muted">${e(err.message)}</p>`; }
   }
 
-  const textOf = (s) => [`🎬 ${s.format} — ${s.product}`, `Davomiyligi: ${s.duration} · ${s.platform}`, '', `XUK (birinchi 3 soniya): ${s.hook}`, '',
+  const textOf = (s) => [`🎬 ${s.format} — ${s.product}`, `Davomiyligi: ${s.duration} · ${s.platform}`, ...(s.audience ? [`Auditoriya: ${s.audience}`] : []), '', `XUK (birinchi 3 soniya): ${s.hook}`, '',
     ...s.scenes.map((c) => `${c.time}\nKadr: ${c.shot}\nEkranda: ${c.text}${c.voice ? `\nOvoz: ${c.voice}` : ''}`), '', `Musiqa: ${s.music}`, '',
     'Suratga olish:', ...s.tips.map((t) => `• ${t}`), '', 'Caption:', s.caption, '', s.hashtags].join('\n');
 
@@ -35,6 +35,7 @@
         <button type="button" role="tab" class="tabb ${tab === 'oshxona' ? 'on' : ''}" data-stab="oshxona">🍽 Oshxona · 5 ta</button>
         <button type="button" role="tab" class="tabb ${tab === 'gostiniy' ? 'on' : ''}" data-stab="gostiniy">🛋 Gostiniy · 5 ta</button>
       </div>
+      ${data.persona ? `<div class="sc-aud"><b>👥 Auditoriyangiz bo'yicha:</b> ${e(data.persona.who)}.${data.persona.post ? ` ${e(data.persona.post)}` : ''}</div>` : ''}
       ${d.best ? `<div class="sc-best">${d.best.thumb ? `<img src="${e(d.best.thumb)}" alt="" referrerpolicy="no-referrer">` : ''}<div><small>Kecha eng yaxshi ishlagan video</small><b>${e(d.best.name)}</b><em>${e(d.best.label)}: ${d.best.value} ta — shunga o'xshash videolar yaxshi ishlaydi</em></div></div>` : ''}
       <div class="scr-list">${d.list.map((s, i) => `<details class="scr"${i === 0 ? ' open' : ''}>
         <summary><span class="scr-n">${s.n}</span><span class="scr-h"><small>${e(s.format)} · ${e(s.product)}</small><b>${e(s.hook)}</b></span></summary>

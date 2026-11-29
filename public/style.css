@@ -459,3 +459,4 @@ main section[id],main [id=videolar]{scroll-margin-top:70px}
 .scr-cap{border-radius:12px;background:var(--bg);padding:10px 12px;margin-bottom:12px;font-size:13.5px}
 .scr-cap pre{white-space:pre-wrap;font:inherit;margin:6px 0 0}
 @media (max-width:720px){.scr-scenes li{grid-template-columns:1fr;gap:2px}}
+.sc-aud{border-radius:14px;padding:12px 14px;background:var(--ok-bg);color:var(--ink);margin-bottom:12px;font-size:14px}
