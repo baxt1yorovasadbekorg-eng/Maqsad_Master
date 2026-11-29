@@ -427,3 +427,14 @@ body.locked .funnel,body.locked .kpis,body.locked .chart-card,body.locked .secti
 .hl{font-size:11px;color:var(--muted);font-weight:700}
 .fat-ok{padding:16px 18px;border-radius:14px;background:var(--ok-bg);color:var(--ok);font-weight:700}
 @media (max-width:720px){.hours{gap:2px;height:180px}.hv{display:none}.hl{font-size:9px}}
+
+/* tez o'tish menyusi */
+.quick{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.quick-in{max-width:1240px;margin:0 auto;padding:10px 20px;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+.quick-in::-webkit-scrollbar{display:none}
+.quick a{flex:none;text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-weight:700;font-size:13.5px;white-space:nowrap}
+.quick a:hover{border-color:var(--accent);color:var(--accent)}
+main section[id],main [id=videolar]{scroll-margin-top:70px}
+.sub-warn{margin:0 0 16px;padding:14px 18px;border-radius:14px;background:var(--del-bg);color:var(--del);font-weight:700}
+.sub-warn a{color:inherit}
+@media (max-width:720px){.quick-in{padding:8px 16px}}

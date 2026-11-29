@@ -376,6 +376,9 @@ function renderTariffs() {
   $('#tSub').textContent = !b.started
     ? `${dateUz(b.startDate)}dan sotib olishingiz mumkin bo'lgan tariflar. Ungacha sayt hozirgidek ishlaydi.${cur ? ` Tasdiqlangan tarif: ${cur.name}.` : ''}`
     : cur ? `Faol tarif: ${cur.name}, ${dayOf(sub.until)} gacha.` : "Hisobotdan foydalanish uchun tarif tanlang.";
+  // tarif tugashiga oz qolsa: yuqorida ogohlantirish
+  const warn = sub && sub.daysLeft <= 3; const ban = $('#subWarn');
+  if (ban) { ban.hidden = !warn; if (warn) ban.innerHTML = `⏰ ${esc(cur?.name || '')} tarifi tugashiga <b>${sub.daysLeft} kun</b> qoldi (${dayOf(sub.until)}). <a href="#tariffs">Uzaytirish</a>`; }
   const ct = $('#tContact'); ct.hidden = !b.contact;
   if (b.contact) ct.innerHTML = `Savollar va to'lov bo'yicha: <a href="https://t.me/${encodeURIComponent(b.contact)}" target="_blank" rel="noopener">@${esc(b.contact)}</a>`;
   const st = $('#tState');
@@ -753,3 +756,19 @@ $('#launchForm').addEventListener('submit', async (e) => {
     lReset(err.silent ? '' : err.message);
   }
 });
+
+// ---------- tez o'tish menyusi: ko'rinib turgan bo'limlar ----------
+const QUICK = [['videolar', '🎬 Videolar'], ['goal', '🎯 Maqsad'], ['compare', '📊 Solishtirish'], ['audience', '👥 Auditoriya'], ['fatigue', '🔁 Charchash'], ['funnel', '🔻 Voronka'], ['spy', '🕵️ Raqobatchilar'], ['xarajat', '💵 Xarajat'], ['tariffs', '💳 Tarif']];
+function buildQuick() {
+  const nav = $('#quick'); if (!nav) return;
+  const items = QUICK.filter(([id]) => { const el = document.getElementById(id); return el && !el.hidden && el.offsetParent !== null; });
+  nav.hidden = items.length < 3;
+  nav.innerHTML = `<div class="quick-in">${items.map(([id, t]) => `<a href="#${id}" data-q="${id}">${t}</a>`).join('')}</div>`;
+}
+document.addEventListener('click', (e) => {
+  const q = e.target.closest('[data-q]'); if (!q) return;
+  e.preventDefault();
+  document.getElementById(q.dataset.q)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+new MutationObserver(() => { clearTimeout(buildQuick.t); buildQuick.t = setTimeout(buildQuick, 300); })
+  .observe(document.querySelector('main'), { attributes: true, attributeFilter: ['hidden'], subtree: true, childList: true });

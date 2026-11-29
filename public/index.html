@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hisobotchi AI</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1d4ed8">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -63,7 +68,9 @@
   </div>
 </div>
 
+<nav id="quick" class="quick" aria-label="Bo'limlarga tez o'tish" hidden></nav>
 <main>
+  <p id="subWarn" class="sub-warn" hidden></p>
   <section id="tariffs" class="card tariffs" hidden>
     <h2 id="tTitle">Tariflar</h2>
     <p id="tSub" class="muted"></p>
@@ -84,7 +91,7 @@
 
   <section id="spy" class="card spy" hidden></section>
 
-  <section class="card chart-card">
+  <section id="xarajat" class="card chart-card">
     <div class="card-head">
       <div><h2>Kunlik xarajat</h2><p class="muted sm" id="chartSub"></p></div>
       <span id="rangeLabel" class="pill"></span>
@@ -92,7 +99,7 @@
     <div id="chart" class="chart"></div>
   </section>
 
-  <div class="section-head">
+  <div class="section-head" id="videolar">
     <h2>Yoqilgan videolar</h2>
     <span id="adsCount" class="pill"></span>
   </div>
