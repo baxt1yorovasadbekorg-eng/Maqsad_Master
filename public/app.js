@@ -358,6 +358,8 @@ function renderTariffs() {
   $('#tSub').textContent = !b.started
     ? `${dateUz(b.startDate)}dan sotib olishingiz mumkin bo'lgan tariflar. Ungacha sayt hozirgidek ishlaydi.${cur ? ` Tasdiqlangan tarif: ${cur.name}.` : ''}`
     : cur ? `Faol tarif: ${cur.name}, ${dayOf(sub.until)} gacha.` : "Hisobotdan foydalanish uchun tarif tanlang.";
+  const ct = $('#tContact'); ct.hidden = !b.contact;
+  if (b.contact) ct.innerHTML = `Savollar va to'lov bo'yicha: <a href="https://t.me/${encodeURIComponent(b.contact)}" target="_blank" rel="noopener">@${esc(b.contact)}</a>`;
   const st = $('#tState');
   st.hidden = !o || !['pending', 'rejected'].includes(o.status);
   if (!st.hidden) st.textContent = o.status === 'pending' ? '⏳ Chekingiz yuborildi. Tasdiqlanishi kutilmoqda.' : "❌ Oxirgi chek tasdiqlanmadi. To'lovni tekshirib, qayta yuboring.";
