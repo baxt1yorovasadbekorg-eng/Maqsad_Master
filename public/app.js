@@ -320,6 +320,7 @@ $('#refresh').addEventListener('click', () => load(true));
 
 // ---------- o'chiq videolarni qayta yoqish (Max) ----------
 function renderOff() {
+  $('#offWrap').hidden = true; return; // o'chiq videolar ro'yxati ko'rsatilmaydi
   // faqat o'zi pauzada turgan videolar: guruh yoki kompaniya o'chiq bo'lsa, yoqish natija bermaydi
   const list = me && can('activate') && data.canEdit ? data.ads.filter((a) => a.status === 'inactive' && a.rawStatus === 'PAUSED') : [];
   $('#offWrap').hidden = !list.length;

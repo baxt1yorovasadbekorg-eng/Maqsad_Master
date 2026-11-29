@@ -31,6 +31,8 @@ Ikkita servis, ikkalasi `uyum-tariflar` tarmog'idan ishlaydi:
 | `PAY_CARD` / `PAY_CARD_NAME` | to'lov kartasi va egasi (admin paneldan ham qo'shsa bo'ladi) |
 | `LAUNCH_ENABLED`, `LAUNCH_MAX_BUDGET`, `INSTAGRAM_PROFILE_URL` | target yoqish sozlamalari |
 | `TZ_NAME` | Asia/Tashkent |
+| `ANTHROPIC_API_KEY` | baxtiyorov.ai uchun Claude API kaliti (o'zingiz qo'yasiz) |
+| `AI_MODEL` | ixtiyoriy, standart `claude-opus-5-5` |
 
 **admin** — admin panel (doimiy disk: `/data`)
 
@@ -56,9 +58,9 @@ Ikkita servis, ikkalasi `uyum-tariflar` tarmog'idan ishlaydi:
 4. Bot ishlashi uchun admin botga bir marta `/start` yozishi kerak.
 
 ## Max imkoniyatlari
-- **AI tavsiyalar**: oxirgi 7 kun bo'yicha qaysi video pulni behuda sarflayapti (o'chirish tugmasi bilan), qaysi biriga byudjet qo'shish kerak, qaysi guruhga yangi video kerak, qaysi kompaniyadan byudjetni ko'chirish kerak.
+- **baxtiyorov.ai**: jonli AI yordamchi (Claude). Mijoz reklama bo'yicha istalgan savolni yozadi, AI kerakli davr uchun kabinet ma'lumotini o'zi olib, raqamlar bilan javob beradi. Raqobatchilar haqida ham javob beradi. Facebookda hech narsani o'zgartirmaydi.
 - **Sotuv voronkasi**: oylik byudjetni (standart $1000, saytda o'zgartiriladi) TOF 20% / MOF 30% / BOF 50% ga bo'ladi va oxirgi 30 kunlik haqiqiy narxlar bilan qamrov, tashrif va murojaatlarni prognoz qiladi. Foyda kalkulyatori: sotib olish foizi va foydani kiritsangiz, reklamadan keyingi sof foydani hisoblaydi.
-- **Raqobatchilar**: nomi yoki Meta reklama kutubxonasi havolasi qo'shiladi, bir bosishda ularning hozir ishlayotgan reklamalari ochiladi (O'zbekiston bo'yicha). Meta API O'zbekistondagi tijorat reklamalarini bermaydi, shuning uchun kutubxonaning rasmiy sahifasi ochiladi.
+- **Raqobatchilar analitikasi**: mebel sohasida O'zbekistonda hozir eng ko'p reklama berayotgan 10 ta kompaniya avtomatik chiqadi (Meta reklama kutubxonasidan). "Reklama analitikasi" tugmasi: faol reklamalar soni, shu hafta yangilari, qaysi mahsulotga reklama berayapti, platformalar, ko'p ishlatadigan so'zlari va reklamalarning o'zi. Istalgan raqobatchini nomi bo'yicha ham qidirsa bo'ladi. Byudjetni Meta tijorat reklamalari uchun hech kimga ko'rsatmaydi.
 
 ## Xavfsizlik
 - Tokenlar faqat Railway Variables'da turadi, kodda ham, chatda ham yo'q.

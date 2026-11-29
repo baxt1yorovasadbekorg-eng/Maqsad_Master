@@ -280,3 +280,42 @@ body.locked .funnel,body.locked .kpis,body.locked .chart-card,body.locked .secti
 .pw-wrap input{width:100%;padding-right:46px}
 .pw-eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:transparent;font-size:18px;cursor:pointer;padding:6px;line-height:1}
 @media (max-width:720px){.spy-form{grid-template-columns:1fr}.ai-list{grid-template-columns:1fr}}
+
+/* ---------- baxtiyorov.ai ---------- */
+.ai-brand{display:flex;gap:12px;align-items:center}
+.ai-logo{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-weight:900;font-size:13px;color:#fff;background:linear-gradient(135deg,var(--accent),#7c3aed);flex:none}
+.chat{height:380px;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--bg);margin:10px 0}
+.msg{max-width:82%;padding:10px 14px;border-radius:14px;font-size:14.5px;line-height:1.5;word-wrap:break-word}
+.msg.bot{background:var(--card);border:1px solid var(--line);align-self:flex-start;border-top-left-radius:4px}
+.msg.me{background:var(--accent);color:#fff;align-self:flex-end;border-top-right-radius:4px}
+.msg.typing{display:flex;gap:4px}.msg.typing i{width:7px;height:7px;border-radius:50%;background:var(--muted);animation:blink 1s infinite}
+.msg.typing i:nth-child(2){animation-delay:.2s}.msg.typing i:nth-child(3){animation-delay:.4s}
+@keyframes blink{0%,100%{opacity:.25}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.msg.typing i{animation:none;opacity:.6}}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.chip{border:1px solid var(--line);background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:7px 12px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.chat-form{display:flex;gap:8px}
+.chat-form textarea{flex:1;resize:none;padding:11px 13px;border:1px solid var(--line);border-radius:12px;font:inherit;background:transparent;color:inherit;min-height:44px;max-height:140px}
+/* ---------- raqobatchilar ---------- */
+.spy-search{display:flex;gap:8px;margin:6px 0 14px}
+.spy-search input{flex:1;min-width:0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;background:transparent;color:inherit}
+.spy-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:10px}
+.spy-card{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:12px}
+.spy-rank{width:34px;height:34px;border-radius:10px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-weight:800;flex:none}
+.spy-main{flex:1;min-width:0}.spy-main b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.spy-dlg{width:min(980px,calc(100vw - 24px));max-height:calc(100vh - 40px);border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink);padding:20px}
+.spy-dlg::backdrop{background:rgba(5,12,30,.55)}
+.spy-dlg-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.spy-dlg-head h2{margin:0}
+.spy-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
+.spy-kpis div{border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.spy-kpis small{display:block;color:var(--muted);font-size:12px}.spy-kpis b{font-size:22px}
+.spy-bars{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.spy-bars div{display:grid;grid-template-columns:150px 1fr 40px;gap:10px;align-items:center;font-size:13.5px}
+.spy-bars i{height:10px;border-radius:6px;background:var(--accent)}
+.spy-ads{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px;margin-bottom:14px}
+.spy-ad{border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.spy-ad p{margin:0;font-size:13.5px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}
+.spy-ad .btn{align-self:flex-start}
+.spy-ad-top{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+@media (max-width:720px){.spy-kpis{grid-template-columns:repeat(2,1fr)}.spy-bars div{grid-template-columns:110px 1fr 32px}.msg{max-width:92%}.chat{height:320px}}
