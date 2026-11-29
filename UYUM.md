@@ -31,8 +31,6 @@ Ikkita servis, ikkalasi `uyum-tariflar` tarmog'idan ishlaydi:
 | `PAY_CARD` / `PAY_CARD_NAME` | to'lov kartasi va egasi (admin paneldan ham qo'shsa bo'ladi) |
 | `LAUNCH_ENABLED`, `LAUNCH_MAX_BUDGET`, `INSTAGRAM_PROFILE_URL` | target yoqish sozlamalari |
 | `TZ_NAME` | Asia/Tashkent |
-| `ANTHROPIC_API_KEY` | baxtiyorov.ai uchun Claude API kaliti (o'zingiz qo'yasiz) |
-| `AI_MODEL` | ixtiyoriy, standart `claude-opus-5-5` |
 | `ADLIB_ACCESS_TOKEN` | raqobatchilar uchun shaxsiy Facebook tokeni (Ad Library API ruxsati bor akkauntdan) |
 
 **admin** — admin panel (doimiy disk: `/data`)
@@ -59,7 +57,6 @@ Ikkita servis, ikkalasi `uyum-tariflar` tarmog'idan ishlaydi:
 4. Bot ishlashi uchun admin botga bir marta `/start` yozishi kerak.
 
 ## Max imkoniyatlari
-- **baxtiyorov.ai**: jonli AI yordamchi (Claude). Mijoz reklama bo'yicha istalgan savolni yozadi, AI kerakli davr uchun kabinet ma'lumotini o'zi olib, raqamlar bilan javob beradi. Raqobatchilar haqida ham javob beradi. Facebookda hech narsani o'zgartirmaydi.
 - **Sotuv voronkasi**: oylik byudjetni (standart $1000, saytda o'zgartiriladi) TOF 20% / MOF 30% / BOF 50% ga bo'ladi va oxirgi 30 kunlik haqiqiy narxlar bilan qamrov, tashrif va murojaatlarni prognoz qiladi. Foyda kalkulyatori: sotib olish foizi va foydani kiritsangiz, reklamadan keyingi sof foydani hisoblaydi.
 - **Raqobatchilar analitikasi**: mebel sohasida O'zbekistonda hozir eng ko'p reklama berayotgan 10 ta kompaniya avtomatik chiqadi (Meta reklama kutubxonasidan). "Reklama analitikasi" tugmasi: faol reklamalar soni, shu hafta yangilari, qaysi mahsulotga reklama berayapti, platformalar, ko'p ishlatadigan so'zlari va reklamalarning o'zi. Istalgan raqobatchini nomi bo'yicha ham qidirsa bo'ladi. Byudjetni Meta tijorat reklamalari uchun hech kimga ko'rsatmaydi.
 

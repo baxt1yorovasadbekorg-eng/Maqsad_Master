@@ -14,7 +14,8 @@
   window.showInsights = (m, a) => {
     me = m; api = a;
     if (!me) { aiBox.hidden = true; spyBox.hidden = true; return; }
-    if (!me.perms.ai) { aiBox.innerHTML = lock('baxtiyorov.ai', 'Reklamangiz bo\'yicha istalgan savolga jonli javob beradigan AI yordamchi. Max tarifida.'); aiBox.hidden = false; chatReady = false; }
+    aiBox.hidden = true; // AI yordamchi hozircha o'chirilgan
+    if (false) { aiBox.innerHTML = lock('baxtiyorov.ai', 'Reklamangiz bo\'yicha istalgan savolga jonli javob beradigan AI yordamchi. Max tarifida.'); aiBox.hidden = false; chatReady = false; }
     else if (!chatReady) drawChat();
     if (!me.perms.spy) { spyBox.innerHTML = lock('Raqobatchilar analitikasi', "Mebel sohasidagi eng katta raqobatchilar: qaysi mahsulotga, qanday reklama berayapti. Max tarifida."); spyBox.hidden = false; spyReady = false; }
     else if (!spyReady) loadSpy();
