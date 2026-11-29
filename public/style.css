@@ -460,3 +460,9 @@ main section[id],main [id=videolar]{scroll-margin-top:70px}
 .scr-cap pre{white-space:pre-wrap;font:inherit;margin:6px 0 0}
 @media (max-width:720px){.scr-scenes li{grid-template-columns:1fr;gap:2px}}
 .sc-aud{border-radius:14px;padding:12px 14px;background:var(--ok-bg);color:var(--ink);margin-bottom:12px;font-size:14px}
+
+/* to'lov oynasi */
+.pay-steps{margin:6px 0 12px;padding-left:20px;font-size:14px;line-height:1.6}
+.pay-file{display:block;border:2px dashed var(--line);border-radius:14px;padding:16px;text-align:center;cursor:pointer;font-weight:700;margin:10px 0}
+.pay-file:hover{border-color:var(--accent);color:var(--accent)}
+.pay-file input{position:absolute;opacity:0;width:1px;height:1px}

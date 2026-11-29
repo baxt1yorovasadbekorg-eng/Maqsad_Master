@@ -388,7 +388,7 @@ function renderTariffs() {
   $('#tCards').innerHTML = b.tariffs.map((t) => `<article class="plan ${sub?.tariff === t.id ? 'on' : ''}">
     <h3>${esc(t.name)}</h3><p class="price"><b>${som(t.price)}</b> / 30 kun</p>
     <ul>${t.features.map((f) => `<li>${esc(f)}</li>`).join('')}</ul>
-    ${b.canBuy ? `<button class="btn" data-buy="${t.id}" ${o?.status === 'pending' ? 'disabled' : ''}>${!b.started ? 'Sinov to\'lovi' : sub?.tariff === t.id ? 'Uzaytirish' : 'Sotib olish'}</button>` : ''}
+    ${b.canBuy ? `<button class="btn" data-buy="${t.id}" ${o?.status === 'pending' ? 'disabled' : ''}>${sub?.tariff === t.id ? 'Uzaytirish' : !b.started && me.role === 'admin' ? 'Sinov to\'lovi' : "To'lash va chek yuborish"}</button>` : ''}
   </article>`).join('');
 }
 function locked(on) {
@@ -403,7 +403,10 @@ document.addEventListener('click', (e) => {
   const list = me.billing.cards;
   buying = t.id;
   $('#payForm').reset(); $('#payErr').hidden = true; $('#paySend').disabled = false;
-  $('#payTitle').textContent = `${t.name}: ${som(t.price)}`;
+  $('#payTitle').textContent = `${t.name} tarifi: ${som(t.price)} / 30 kun`;
+  $('#payFileName').textContent = '📎 Chekni tanlang (JPG, PNG yoki PDF)';
+  const note = $('#payNote'); note.hidden = me.billing.started;
+  if (!me.billing.started) note.textContent = `Hozir to'lasangiz, tarif ${dateUz(me.billing.startDate)}dan boshlab 30 kun amal qiladi.`;
   $('#payCards').innerHTML = list.map((c) => `<div class="paycard"><b>${esc(c.number)}</b><span>${esc(c.name)}</span>
     <button type="button" class="btn ghost sm" data-copy="${esc(c.number)}">Raqamni nusxalash</button></div>`).join('') || '<div class="paycard">Karta hali kiritilmagan</div>';
   $('#paySend').disabled = !list.length;
@@ -418,8 +421,8 @@ $('#payForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   const f = $('#payFile').files[0];
   const err = (m) => { $('#payErr').textContent = m; $('#payErr').hidden = false; $('#paySend').disabled = false; };
-  if (!f) return err('Chek rasmini tanlang');
-  if (f.size > 8 * 1024 * 1024) return err('Rasm 8 MB dan katta');
+  if (!f) return err('Chekni tanlang');
+  if (f.size > 8 * 1024 * 1024) return err('Fayl 8 MB dan katta');
   $('#paySend').disabled = true;
   try {
     await api('/api/billing/order?tariff=' + buying, { method: 'POST', headers: { 'Content-Type': 'application/octet-stream' }, body: f });
@@ -773,3 +776,5 @@ document.addEventListener('click', (e) => {
 });
 new MutationObserver(() => { clearTimeout(buildQuick.t); buildQuick.t = setTimeout(buildQuick, 300); })
   .observe(document.querySelector('main'), { attributes: true, attributeFilter: ['hidden'], subtree: true, childList: true });
+
+$('#payFile')?.addEventListener('change', (e) => { const f = e.target.files[0]; $('#payFileName').textContent = f ? `✅ ${f.name}` : '📎 Chekni tanlang (JPG, PNG yoki PDF)'; });

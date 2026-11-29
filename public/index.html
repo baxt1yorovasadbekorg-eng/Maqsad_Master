@@ -129,10 +129,10 @@
 <dialog id="payDlg">
   <form id="payForm">
     <h3 id="payTitle"></h3>
-    <p class="sm">Shu kartaga to'lov qiling:</p>
+    <ol class="pay-steps"><li>Quyidagi kartaga to'lov qiling (Payme, Click yoki bank ilovasi orqali)</li><li>To'lov chekini (skrinshot yoki PDF) yuklang</li><li>Administrator tasdiqlagach, tarif darhol ochiladi</li></ol>
     <div id="payCards"></div>
-    <p class="sm">To'lovdan so'ng chek rasmini yuklang (JPG yoki PNG):</p>
-    <input id="payFile" type="file" accept="image/jpeg,image/png" required>
+    <p id="payNote" class="note sm" hidden></p>
+    <label class="pay-file"><input id="payFile" type="file" accept="image/jpeg,image/png,application/pdf" required><span id="payFileName">📎 Chekni tanlang (JPG, PNG yoki PDF)</span></label>
     <p id="payErr" class="err" hidden></p>
     <menu>
       <button type="button" id="payCancel" class="btn ghost">Bekor qilish</button>
