@@ -113,9 +113,21 @@
       const el = wrBox.querySelector('#wrAudio'); el.src = URL.createObjectURL(blob); el.hidden = false;
       wrBox.querySelector('#wrDrop').hidden = false;
       wrBox.querySelector('#wrMic').textContent = '🎤 Qayta yozish';
-      wrBox.querySelector('#wrRec').textContent = '';
-      audio = await new Promise((res) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.readAsDataURL(blob); });
+      const b64 = await new Promise((res) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.readAsDataURL(blob); });
       rec = null;
+      // ovoz -> matn: natija so'rov maydoniga yoziladi, mijoz tekshirib tuzatadi
+      const st = wrBox.querySelector('#wrRec'); st.textContent = '⏳ Ovoz matnga aylantirilmoqda…';
+      const mic = wrBox.querySelector('#wrMic'); mic.disabled = true;
+      try {
+        const t = await api('/api/transcribe', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ audio: b64, mime: audioMime }) });
+        const ta = wrBox.querySelector('textarea[name=brief]');
+        ta.value = (ta.value.trim() ? ta.value.trim() + '\n\n' : '') + t.text;
+        ta.focus(); st.textContent = '✅ Matn tayyor: tekshirib, kerak bo\'lsa tuzating';
+        audio = null; // matn yuboriladi, ovoz emas
+      } catch (err) {
+        audio = b64; // matnga aylanmasa, ovozning o'zi ssenariy so'roviga qo'shiladi
+        st.textContent = '⚠️ ' + err.message;
+      } finally { mic.disabled = false; }
     };
     rec.start();
     const t0 = Date.now();
