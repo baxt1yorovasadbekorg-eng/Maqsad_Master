@@ -56,7 +56,6 @@ $('#pwShow').addEventListener('click', () => {
   $('#pwShow').setAttribute('aria-label', show ? 'Parolni yashirish' : "Parolni ko'rsatish"); i.focus();
 });
 
-window.toast = (m) => toast(m);
 function toast(msg) {
   const t = $('#toast'); t.textContent = msg; t.hidden = false;
   clearTimeout(toast.t); toast.t = setTimeout(() => (t.hidden = true), 3500);
@@ -77,6 +76,7 @@ async function load(fresh) {
     data = j; render();
     window.showFunnel?.(me, api);
     window.showInsights?.(me, api, data);
+    window.showExtra?.(me, api, data);
     const b = $('#banner');
     if (j.mode === 'snapshot') { b.className = 'banner'; b.textContent = j.note || "Namuna rejimi: jonli ma'lumot uchun Meta token kerak."; b.hidden = false; }
     else b.hidden = true;
@@ -95,7 +95,7 @@ function setBrand(b) {
   document.title = 'Hisobotchi AI — ' + b;
 }
 const brandReady = fetch('/api/brand').then((r) => r.json()).then((j) => {
-  brandInfo = j; if (!data) setBrand(j.brand);
+  brandInfo = j; window.__brandInfo = j; if (!data) setBrand(j.brand);
   if (!j.billing) $('#launchBtn').hidden = !j.launch;
   else if (!j.billing.started) {
     $('#loginNotice').textContent = `📢 ${dateUz(j.billing.startDate)}dan to'lov tizimi joriy etiladi. Tariflar: ${j.billing.tariffs.map((t) => `${t.name} ${som(t.price)}`).join(', ')}`;
