@@ -25,7 +25,7 @@
     const d = data; const v = saved();
     const soon = me.billing && !me.billing.started;
     box.innerHTML = `<div class="f-head"><div><h2>Sotuv voronkasi</h2><p class="muted sm">Oxirgi 30 kunlik haqiqiy natijalar asosida · ${e(d.updated)}</p>
-      <label class="f-budget">Oylik byudjet, $ <input id="fBudget" type="number" min="100" max="100000" step="50" inputmode="numeric" value="${d.budget}"><button type="button" class="btn sm" id="fApply">Hisoblash</button></label></div>${soon ? '<span class="pill">1-dekabrdan Max tarifida</span>' : '<span class="pill">Max tarifi</span>'}</div>
+      <label class="f-budget">Oylik byudjet, $ <input id="fBudget" type="number" min="100" max="100000" step="50" inputmode="numeric" value="${d.budget}"><button type="button" class="btn sm" id="fApply">Hisoblash</button></label></div>${soon ? '<span class="pill plan-pill">1-dekabrdan Max tarifida</span>' : '<span class="pill plan-pill">Max tarifi</span>'}</div>
       <div class="f-top">${d.headline.map((h) => `<div class="f-stat"><small>${e(h.label)}</small><b>${e(h.value)}</b><em>${e(h.note)}</em></div>`).join('')}</div>
       <ol class="f-steps">${d.stages.map((s, i) => `<li class="f-step s${i}">
         <div class="f-shape-wrap"><div class="f-shape"><b>${e(s.name)}</b><span>${usd(s.budget)} · ${Math.round((s.budget / d.budget) * 100)}%</span></div></div>

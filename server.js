@@ -33,7 +33,7 @@ const server = http.createServer(async (req, res) => {
   if (rel.includes('..') || !MIME[extname(rel)]) { res.writeHead(404); return res.end('Topilmadi'); }
   try {
     const f = await readFile(join(PUBLIC, rel));
-    res.writeHead(200, { 'Content-Type': MIME[extname(rel)] }); res.end(f);
+    res.writeHead(200, { 'Content-Type': MIME[extname(rel)], 'Cache-Control': 'no-cache' }); res.end(f);
   } catch { res.writeHead(404); res.end('Topilmadi'); }
 }).listen(PORT, () => { console.log(`Hisobotchi AI: http://localhost:${PORT}`); selfCheck();
   const report = startReportBot({ buildReport, resolveRange, brand: BRAND, external: true, weekly: weeklyPdf });

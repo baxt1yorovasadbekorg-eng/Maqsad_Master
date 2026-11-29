@@ -17,7 +17,7 @@
   // ---------- raqobatchilar ----------
   function loadSpy() {
     spyReady = true; spyBox.hidden = false;
-    spyBox.innerHTML = `<div class="f-head"><div><h2>Raqobatchilar analitikasi</h2><p class="muted sm">Istalgan mebel do'konining nomini yozing: uning hozir ishlayotgan reklamalari Meta reklama kutubxonasidan chiqadi.</p></div><span class="pill">Max tarifi</span></div>
+    spyBox.innerHTML = `<div class="f-head"><div><h2>Raqobatchilar analitikasi</h2><p class="muted sm">Istalgan mebel do'konining nomini yozing: uning hozir ishlayotgan reklamalari Meta reklama kutubxonasidan chiqadi.</p></div><span class="pill plan-pill">Max tarifi</span></div>
       <form class="spy-search" id="spySearch"><input name="name" placeholder="Do'kon nomi, masalan: Mebel Lux" maxlength="80" required><button class="btn" type="submit">Analitika</button></form>`;
   }
 

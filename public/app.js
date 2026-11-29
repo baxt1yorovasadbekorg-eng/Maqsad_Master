@@ -360,6 +360,18 @@ function renderTariffs() {
   if (!b) return;
   const sub = b.subscription; const o = b.lastOrder;
   const cur = sub && b.tariffs.find((t) => t.id === sub.tariff);
+  document.documentElement.classList.toggle('is-admin', me.role === 'admin');
+  if (me.role === 'admin') {
+    // admin uchun: loyiha qaysi tarifni sotib olgani (sotish kartalari emas)
+    const ST = { pending: '⏳ tasdiq kutilmoqda', approved: '✅ tasdiqlangan', rejected: '❌ rad etilgan' };
+    $('#tTitle').textContent = 'Loyiha tarifi';
+    $('#tSub').textContent = cur ? `Faol tarif: ${cur.name} (${som(cur.price)}), ${dayOf(sub.until)} gacha.` : (b.started ? "Faol tarif yo'q: mijoz cheklangan rejimda." : `Tarif sotib olinmagan. To'lov tizimi ${dateUz(b.startDate)}dan boshlanadi, ungacha hamma imkoniyat ochiq.`);
+    $('#tContact').hidden = true;
+    const st = $('#tState'); st.hidden = !o;
+    if (o) st.textContent = `Oxirgi chek: ${(b.tariffs.find((t) => t.id === o.tariff) || {}).name || o.tariff} — ${ST[o.status] || o.status}${o.test ? ' (sinov)' : ''}`;
+    $('#tCards').innerHTML = `<div class="adm-plan"><div><small>Joriy tarif</small><b>${cur ? esc(cur.name) : "Yo'q"}</b></div><div><small>Amal qiladi</small><b>${cur ? dayOf(sub.until) + ' gacha' : '—'}</b></div><div><small>To'lov kartalari</small><b>${b.cards.length} ta</b></div></div>`;
+    return;
+  }
   $('#tTitle').textContent = !b.started ? `📢 ${dateUz(b.startDate)}dan to'lov tizimi joriy etiladi` : 'Tariflar';
   $('#tSub').textContent = !b.started
     ? `${dateUz(b.startDate)}dan sotib olishingiz mumkin bo'lgan tariflar. Ungacha sayt hozirgidek ishlaydi.${cur ? ` Tasdiqlangan tarif: ${cur.name}.` : ''}`

@@ -40,11 +40,19 @@ async function loadAll() {
   info = await api('/api/admin/overview');
   remote = {};
   await Promise.all(info.projects.filter((p) => p.hasPassword).map(async (p) => {
-    try { const r = await api(`/api/admin/projects/${p.id}/remote/overview`); remote[p.id] = r.manage ? r : null; }
+    try { const r = await api(`/api/admin/projects/${p.id}/remote/overview`); remote[p.id] = r.manage ? r : (r.reason === 'client' ? { needAdmin: true } : null); }
     catch (e) { remote[p.id] = { error: e.message }; }
   }));
   $('#login').hidden = true; $('#app').hidden = false;
   nav(); route();
+}
+// mijoz paroli saqlangan loyihalar: to'lovni boshqarish uchun admin paroli kerak
+function needAdminBlock() {
+  const list = info.projects.filter((p) => remote[p.id]?.needAdmin);
+  return list.map((p) => `<div class="card"><h2>${esc(p.name)}: admin paroli kerak</h2>
+    <p class="muted">Bu loyihaga mijoz paroli kiritilgan. To'lovlar, tariflar va kartalarni boshqarish uchun loyihaning admin parolini kiriting (Railway'dagi ADMIN_PASSWORD).</p>
+    <form class="form" data-pass="${esc(p.id)}"><label>Loyihaning admin paroli<div class="pw-wrap"><input name="password" type="password" required autocomplete="off"><button type="button" class="pw-eye" data-eye>👁</button></div></label>
+    <button class="btn" type="submit">Saqlash</button></form></div>`).join('');
 }
 const billed = () => info.projects.filter((p) => remote[p.id]?.billing);
 const pendingCount = () => billed().reduce((s, p) => s + remote[p.id].orders.filter((o) => o.status === 'pending').length, 0);
@@ -111,12 +119,15 @@ function payments() {
   const shown = list.filter((o) => orderFilter === 'all' || o.status === orderFilter).sort((a, b) => b.createdAt - a.createdAt);
   const cnt = (s) => list.filter((o) => s === 'all' || o.status === s).length;
   const approvedSum = list.filter((o) => o.status === 'approved' && !o.test).reduce((s, o) => s + (tariffOf(o.p, o.tariff)?.price || 0), 0);
-  $('#view').innerHTML = `<div class="grid g3" style="margin-bottom:18px">
+  $('#view').innerHTML = needAdminBlock() + `<div class="grid g3" style="margin-bottom:18px">
       <div class="stat"><small>Kutilayotgan cheklar</small><b>${cnt('pending')}</b></div>
       <div class="stat"><small>Tasdiqlangan to'lovlar</small><b>${cnt('approved')}</b></div>
       <div class="stat"><small>Tasdiqlangan summa</small><b>${som(approvedSum)}</b></div></div>
     <div class="card"><div class="filters">${[['pending', 'Kutilmoqda'], ['approved', 'Tasdiqlangan'], ['rejected', 'Rad etilgan'], ['all', 'Hammasi']].map(([k, t]) => `<button class="chipb ${orderFilter === k ? 'on' : ''}" data-filter="${k}" type="button">${t} (${cnt(k)})</button>`).join('')}</div>
-    ${shown.length ? shown.map(orderRow).join('') : `<div class="empty">${billed().length ? "Bu bo'limda to'lov yo'q" : "To'lov tizimi yoqilgan loyiha yo'q yoki paroli kiritilmagan"}</div>`}</div>`;
+    ${shown.length ? shown.map(orderRow).join('') : `<div class="empty">${billed().length ? "Bu bo'limda to'lov yo'q" : "To'lov tizimi yoqilgan loyiha yo'q yoki paroli kiritilmagan"}</div>`}</div>
+    ${billed().map((p) => `<div class="card"><div class="card-head"><div><h2>To'lov kartasi qo'shish · ${esc(p.name)}</h2><p class="muted sm">Mijoz tarif sotib olayotganda shu kartaga pul o'tkazadi. Hozir ${remote[p.id].cards.length} ta karta bor.</p></div><a class="btn ghost sm" href="#kartalar">Kartalarni boshqarish</a></div>
+      <form class="form" data-card="${esc(p.id)}"><div class="row"><input name="number" inputmode="numeric" placeholder="8600 0000 0000 0000" maxlength="19" required style="flex:2;min-width:200px"><input name="name" placeholder="Karta egasi" maxlength="60" required style="flex:1;min-width:160px"></div>
+      <button class="btn" type="submit">Kartani qo'shish</button></form></div>`).join('')}`;
   for (const o of shown) loadReceipt(o);
 }
 const tariffOf = (p, id) => remote[p.id]?.billing?.tariffs.find((t) => t.id === id);
@@ -145,7 +156,7 @@ async function loadReceipt(o) {
 function tariffs() {
   head('Moliya', 'Tariflar');
   const list = billed();
-  $('#view').innerHTML = list.length ? list.map((p) => {
+  $('#view').innerHTML = needAdminBlock() + (list.length ? list.map((p) => {
     const b = remote[p.id].billing; const sub = b.subscription;
     const cur = sub && b.tariffs.find((t) => t.id === sub.tariff);
     return `<div class="card"><div class="card-head"><div><h2>${esc(p.name)}</h2>
@@ -155,14 +166,14 @@ function tariffs() {
         <ul>${t.features.map((f) => `<li>${esc(f)}</li>`).join('')}</ul>
         <button class="btn ${cur?.id === t.id ? 'ghost' : ''} sm" type="button" data-grant="${esc(p.id)}/${esc(t.id)}">${cur?.id === t.id ? '30 kunga uzaytirish' : 'Shu tarifni yoqish'}</button></div>`).join('')}</div>
       ${cur ? `<p style="margin-top:12px"><button class="btn line sm" type="button" data-revoke="${esc(p.id)}">Tarifni o'chirish</button></p>` : ''}</div>`;
-  }).join('') : `<div class="card empty">To'lov tizimi yoqilgan loyiha yo'q yoki paroli kiritilmagan</div>`;
+  }).join('') : (needAdminBlock() ? '' : `<div class="card empty">To'lov tizimi yoqilgan loyiha yo'q yoki paroli kiritilmagan</div>`));
 }
 
 // ---------- to'lov kartalari ----------
 function cards() {
   head('Moliya', "To'lov kartalari");
   const list = billed();
-  $('#view').innerHTML = list.length ? list.map((p) => {
+  $('#view').innerHTML = needAdminBlock() + (list.length ? list.map((p) => {
     const cs = remote[p.id].cards || [];
     return `<div class="card"><div class="card-head"><div><h2>${esc(p.name)}</h2><p class="muted sm">Mijoz tarif sotib olayotganda faqat yoqilgan kartalar ko'rinadi.</p></div></div>
       <div class="grid g3">${cs.map((c) => `<div class="bank ${c.active ? '' : 'off'}"><div class="sm">${c.active ? 'Yoqilgan' : "O'chirilgan"}</div>
@@ -173,7 +184,7 @@ function cards() {
         <input name="number" inputmode="numeric" placeholder="8600 0000 0000 0000" maxlength="19" required style="flex:2;min-width:200px">
         <input name="name" placeholder="Karta egasi" maxlength="60" required style="flex:1;min-width:160px"></div>
         <button class="btn" type="submit">Kartani qo'shish</button></form></div>`;
-  }).join('') : `<div class="card empty">To'lov tizimi yoqilgan loyiha yo'q yoki paroli kiritilmagan</div>`;
+  }).join('') : (needAdminBlock() ? '' : `<div class="card empty">To'lov tizimi yoqilgan loyiha yo'q yoki paroli kiritilmagan</div>`));
 }
 
 // ---------- loyiha qo'shish ----------

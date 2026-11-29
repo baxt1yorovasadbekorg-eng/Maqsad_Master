@@ -401,3 +401,6 @@ body.locked .funnel,body.locked .kpis,body.locked .chart-card,body.locked .secti
   .abar i{max-width:calc(100% - 60px)}.reg-filter select{min-width:0;flex:1}
   .hero{padding-bottom:32px}
 }
+.is-admin .plan-pill{display:none}
+.adm-plan{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;grid-column:1 / -1}
+.adm-plan div{border:1px solid var(--line);border-radius:16px;padding:16px 18px}.adm-plan small{display:block;color:var(--muted);font-size:13px;font-weight:600}.adm-plan b{font-size:22px}
