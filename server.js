@@ -3,7 +3,8 @@ import http from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { handleApi, selfCheck } from './lib/core.mjs';
+import { handleApi, selfCheck, buildReport, resolveRange, BRAND } from './lib/core.mjs';
+import { startBot as startReportBot } from './lib/telegram.mjs';
 import { startBot } from './lib/billing.mjs';
 import { MAX_VIDEO_BYTES } from './lib/launch.mjs';
 
@@ -34,7 +35,10 @@ const server = http.createServer(async (req, res) => {
     const f = await readFile(join(PUBLIC, rel));
     res.writeHead(200, { 'Content-Type': MIME[extname(rel)] }); res.end(f);
   } catch { res.writeHead(404); res.end('Topilmadi'); }
-}).listen(PORT, () => { console.log(`Hisobotchi AI: http://localhost:${PORT}`); selfCheck(); startBot(); });
+}).listen(PORT, () => { console.log(`Hisobotchi AI: http://localhost:${PORT}`); selfCheck();
+  const report = startReportBot({ buildReport, resolveRange, brand: BRAND, external: true });
+  startBot(report?.onUpdate);
+});
 
 // deploy almashganda Railway SIGTERM yuboradi: xatosiz, toza to'xtash
 for (const sig of ['SIGTERM', 'SIGINT']) {
