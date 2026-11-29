@@ -205,3 +205,7 @@ menu{display:flex;gap:8px;justify-content:flex-end;padding:0;margin:18px 0 0}
 .daily ul{list-style:none;margin:6px 0 0;padding:0;max-height:178px;overflow:auto}
 .daily li{display:flex;justify-content:space-between;padding:2px 0;font-variant-numeric:tabular-nums}
 .daily li b{font-weight:700}
+
+.thumb.framed{background:#fff}
+.thumb.framed iframe{position:absolute;inset:0;width:100%;height:100%;border:0;z-index:3}
+.thumb.framed img,.thumb.framed .play,.thumb.framed .tspend{display:none}
