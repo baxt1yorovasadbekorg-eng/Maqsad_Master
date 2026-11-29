@@ -71,7 +71,11 @@
     <div id="tCards" class="plans"></div>
   </section>
 
+  <section id="ai" class="card ai" hidden></section>
+
   <section id="funnel" class="card funnel" hidden></section>
+
+  <section id="spy" class="card spy" hidden></section>
 
   <section class="card chart-card">
     <div class="card-head">
@@ -166,7 +170,7 @@
     <h3>Hisobotchi AI</h3>
     <p class="muted" id="loginBrand">Kirish uchun parolni kiriting</p>
     <p id="loginNotice" class="note" hidden></p>
-    <input id="pw" type="password" autocomplete="current-password" placeholder="Parol" required>
+    <div class="pw-wrap"><input id="pw" type="password" autocomplete="current-password" placeholder="Parol" required><button type="button" id="pwShow" class="pw-eye" aria-label="Parolni ko'rsatish" title="Parolni ko'rsatish">👁</button></div>
     <p id="loginErr" class="err" hidden>Parol noto'g'ri</p>
     <button class="btn">Kirish</button>
   </form>
@@ -177,5 +181,6 @@
 <div id="reportRoot" aria-hidden="true"></div>
 <script src="app.js"></script>
 <script src="funnel.js"></script>
+<script src="insights.js"></script>
 </body>
 </html>

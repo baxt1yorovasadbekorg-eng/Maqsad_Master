@@ -44,6 +44,13 @@ $('#loginForm').addEventListener('submit', (e) => {
   $('#login').hidden = true; load();
 });
 
+$('#pwShow').addEventListener('click', () => {
+  const i = $('#pw'); const show = i.type === 'password';
+  i.type = show ? 'text' : 'password'; $('#pwShow').textContent = show ? '🙈' : '👁';
+  $('#pwShow').setAttribute('aria-label', show ? 'Parolni yashirish' : "Parolni ko'rsatish"); i.focus();
+});
+
+window.toast = (m) => toast(m);
 function toast(msg) {
   const t = $('#toast'); t.textContent = msg; t.hidden = false;
   clearTimeout(toast.t); toast.t = setTimeout(() => (t.hidden = true), 3500);
@@ -63,6 +70,7 @@ async function load(fresh) {
     locked(false);
     data = j; render();
     window.showFunnel?.(me, api);
+    window.showInsights?.(me, api, data);
     const b = $('#banner');
     if (j.mode === 'snapshot') { b.className = 'banner'; b.textContent = j.note || "Namuna rejimi: jonli ma'lumot uchun Meta token kerak."; b.hidden = false; }
     else b.hidden = true;
@@ -193,8 +201,25 @@ function card(a, days, showGroup) {
       ${showGroup ? `<div class="grp" title="Guruh">${esc(a.adsetName)}</div>` : ''}
       ${hasMoney() ? `<div class="row"><span class="muted">Kunlik byudjet</span><b>${money(a.dailyBudget)}</b></div>` : ''}
       <div class="row"><span class="muted">Ko'rishlar</span><b>${num(a.impressions)}</b></div>
-      ${spark}${acts}
+      ${hasMoney() ? resultRow(a) : ''}
+      ${spark}${hasMoney() ? dailyList(a, days) : ''}${acts}
     </div></article>`;
+}
+
+const RATE = { good: ['yaxshi', 'good'], ok: ["o'rtacha", 'ok'], bad: ['yomon', 'bad'], few: ["natija yo'q", 'few'] };
+function resultRow(a) {
+  const r = a.result;
+  if (!r) return '';
+  const [word, cls] = RATE[r.rating] || ['', ''];
+  return `<div class="row"><span class="muted">${esc(r.label)}</span><b>${num(Math.round(r.value || 0))}${r.cost != null ? ` · ${money(r.cost)}` : ''}</b></div>
+    ${word ? `<div><span class="rate ${cls}">${word}</span></div>` : ''}`;
+}
+
+// Video kunma-kun qancha sarflangani
+function dailyList(a, days) {
+  if (!days.length) return '';
+  const rows = [...days].reverse().map((d) => `<li><span>${dm(d)}</span><b>${money(a.perDay[d] || 0)}</b></li>`).join('');
+  return `<details class="daily"${days.length <= 7 ? ' open' : ''}><summary>Kunlar bo'yicha xarajat</summary><ul>${rows}</ul></details>`;
 }
 
 // ---------- video kartochkaning o'zida o'ynaydi ----------
@@ -238,7 +263,8 @@ const TEXT = {
 document.addEventListener('click', (e) => {
   const b = e.target.closest('button[data-act]');
   if (!b) return;
-  const ad = data.ads.find((x) => x.id === b.dataset.id);
+  const ad = data?.ads.find((x) => x.id === b.dataset.id);
+  if (!ad) return toast('Bu video tanlangan davr hisobotida yo\'q. Davrni "Oxirgi 7 kun" qiling');
   const [title, ok, cls, text] = TEXT[b.dataset.act];
   $('#cTitle').textContent = title; $('#cText').textContent = text;
   $('#cName').textContent = ad.name; $('#cCamp').textContent = ad.campaignName;

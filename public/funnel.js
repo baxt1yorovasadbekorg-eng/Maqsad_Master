@@ -8,6 +8,7 @@
   let data = null;
 
   window.showFunnel = async (me, api) => {
+    window.__api = api; window.__me = me;
     if (!me?.funnel) { box.hidden = true; return; }
     if (!me.perms.funnel) {
       data = null;
@@ -16,14 +17,15 @@
       return;
     }
     if (data) { box.hidden = false; return; }
-    try { data = await api('/api/funnel'); } catch { box.hidden = true; return; }
+    try { data = await api('/api/funnel?budget=' + (saved().budget || 1000)); } catch { box.hidden = true; return; }
     draw(me);
   };
 
   function draw(me) {
     const d = data; const v = saved();
     const soon = me.billing && !me.billing.started;
-    box.innerHTML = `<div class="f-head"><div><h2>Sotuv voronkasi</h2><p class="muted sm">Oylik byudjet ${usd(d.budget)} · ma'lumot sanasi ${e(d.updated)}</p></div>${soon ? '<span class="pill">1-dekabrdan Max tarifida</span>' : '<span class="pill">Max tarifi</span>'}</div>
+    box.innerHTML = `<div class="f-head"><div><h2>Sotuv voronkasi</h2><p class="muted sm">Oxirgi 30 kunlik haqiqiy natijalar asosida · ${e(d.updated)}</p>
+      <label class="f-budget">Oylik byudjet, $ <input id="fBudget" type="number" min="100" max="100000" step="50" inputmode="numeric" value="${d.budget}"><button type="button" class="btn sm" id="fApply">Hisoblash</button></label></div>${soon ? '<span class="pill">1-dekabrdan Max tarifida</span>' : '<span class="pill">Max tarifi</span>'}</div>
       <div class="f-top">${d.headline.map((h) => `<div class="f-stat"><small>${e(h.label)}</small><b>${e(h.value)}</b><em>${e(h.note)}</em></div>`).join('')}</div>
       <ol class="f-steps">${d.stages.map((s, i) => `<li class="f-step s${i}">
         <div class="f-shape-wrap"><div class="f-shape"><b>${e(s.name)}</b><span>${usd(s.budget)} · ${Math.round((s.budget / d.budget) * 100)}%</span></div></div>
@@ -50,7 +52,7 @@
 
   function calc() {
     if (!data) return;
-    const keep = {}; let total = 0; let filled = 0;
+    const keep = { budget: saved().budget }; let total = 0; let filled = 0;
     for (const p of data.products) {
       const el = box.querySelector(`[data-p="${p.key}"]`);
       const rate = el.querySelector('[data-f=rate]').value; const margin = el.querySelector('[data-f=margin]').value;
@@ -68,5 +70,12 @@
     t.innerHTML = `Oylik jami, reklama xarajati ayirilgandan keyin: <b>${usd(total)}</b>`;
     try { localStorage.setItem('funnelCalc', JSON.stringify(keep)); } catch {}
   }
-  box.addEventListener('input', calc);
+  box.addEventListener('input', (ev) => { if (ev.target.id !== 'fBudget') calc(); });
+  box.addEventListener('click', async (ev) => {
+    if (ev.target.id !== 'fApply') return;
+    const b = Math.min(Math.max(Number(box.querySelector('#fBudget').value) || 1000, 100), 100000);
+    try { const s = saved(); s.budget = b; localStorage.setItem('funnelCalc', JSON.stringify(s)); } catch {}
+    ev.target.disabled = true;
+    try { data = await window.__api('/api/funnel?budget=' + b); draw(window.__me); } catch (err) { window.toast?.(err.message); ev.target.disabled = false; }
+  });
 })();
