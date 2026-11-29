@@ -72,6 +72,37 @@
   const dlg = document.createElement('dialog');
   dlg.className = 'spy-dlg';
   document.body.appendChild(dlg);
+  let current = []; let shown = 0;
+  const STEP = 24;
+  function adCard(a) {
+    return `<article class="spy-ad"><div class="spy-thumb" data-media="${e(a.id)}"><span class="muted sm">Rasm yuklanmoqda…</span></div>
+      <div class="spy-ad-top"><span class="pill">${a.days != null ? a.days + ' kun' : '—'}</span><span class="pill p-${e(a.purpose.key)}">${e(a.purpose.label)}</span></div>
+      <small class="muted">${e(a.page)} · ${e(a.start || '')}${a.platforms.length ? ' · ' + a.platforms.map((p) => PLAT[p] || p).join(', ') : ''}</small>
+      <p>${a.text ? e(a.text) : '<span class="muted">Matnsiz (faqat video yoki rasm)</span>'}</p>
+      <a class="btn white sm" href="${e(a.link)}" target="_blank" rel="noopener">Kutubxonada ko'rish ↗</a></article>`;
+  }
+  function more() {
+    const box = dlg.querySelector('#spyAds'); if (!box) return;
+    const part = current.slice(shown, shown + STEP); shown += part.length;
+    box.insertAdjacentHTML('beforeend', part.map(adCard).join('') || (shown ? '' : '<p class="muted">Faol reklama topilmadi.</p>'));
+    dlg.querySelector('#spyMore').hidden = shown >= current.length;
+    loadMedia(part.map((a) => a.id));
+  }
+  // rasmlar ketma-ket, 4 tadan yuklanadi
+  async function loadMedia(ids) {
+    for (let i = 0; i < ids.length; i += 4) {
+      await Promise.all(ids.slice(i, i + 4).map(async (id) => {
+        const el = dlg.querySelector(`[data-media="${id}"]`); if (!el) return;
+        try {
+          const m = await api('/api/spy/media/' + id);
+          if (m.image) {
+            el.innerHTML = `<img src="/api/img?u=${encodeURIComponent(m.image)}" alt="" loading="lazy">${m.video ? '<span class="play"></span>' : ''}`;
+            if (m.video) { el.dataset.video = m.video; el.classList.add('has-video'); el.setAttribute('role', 'button'); el.setAttribute('aria-label', "Videoni ko'rish"); }
+          } else el.innerHTML = '<span class="muted sm">Rasm topilmadi</span>';
+        } catch { el.innerHTML = '<span class="muted sm">Rasm olinmadi</span>'; }
+      }));
+    }
+  }
   async function openSpy(page, name) {
     dlg.innerHTML = `<div class="spy-dlg-head"><h2>${e(name)}</h2><button class="btn ghost sm" type="button" data-close>✕</button></div><p class="muted">Reklamalar yuklanmoqda…</p>`;
     dlg.showModal();
@@ -89,11 +120,12 @@
         ${plats ? `<p class="sm"><b>Platformalar:</b> ${e(plats)}</p>` : ''}
         ${d.hooks.length ? `<p class="sm"><b>Ko'p ishlatadigan so'zlari:</b> ${d.hooks.map(e).join(', ')}</p>` : ''}
         <p class="note sm">Byudjet: Meta tijorat reklamalarining byudjetini hech kimga ko'rsatmaydi. Faollikni reklamalar soni va ishlash muddatidan baholang: 30 kundan ko'p ishlayotgan reklama odatda natija beradi, shuning uchun uni to'xtatishmaydi.</p>
-        <h3>Reklamalari (eng uzoq ishlayotgani birinchi)</h3>
-        <div class="spy-ads">${d.ads.map((a) => `<article class="spy-ad"><div class="spy-ad-top"><span class="pill">${a.days != null ? a.days + ' kun' : '—'}</span><small class="muted">${e(a.start || '')}${a.platforms.length ? ' · ' + a.platforms.map((p) => PLAT[p] || p).join(', ') : ''}</small></div>
-          <p>${a.text ? e(a.text) : '<span class="muted">Matnsiz (faqat video yoki rasm)</span>'}</p>
-          <a class="btn white sm" href="${e(a.link)}" target="_blank" rel="noopener">Reklamani ko'rish ↗</a></article>`).join('') || '<p class="muted">Faol reklama topilmadi.</p>'}</div>
-        <p><a class="btn" href="${e(d.libraryLink)}" target="_blank" rel="noopener">Hammasini kutubxonada ochish ↗</a></p>`;
+        ${d.purposes.length ? `<h3>Reklama maqsadi</h3><div class="spy-bars">${d.purposes.map((p) => `<div><span>${e(p.label)}</span><i style="width:${Math.max(8, (p.count / d.purposes[0].count) * 100)}%"></i><b>${p.count}</b></div>`).join('')}</div>
+          <p class="muted sm">Meta kampaniya maqsadini kutubxonada ko'rsatmaydi: maqsad reklamadagi havola va matndan aniqlanadi.</p>` : ''}
+        <h3>Reklamalari: ${d.ads.length} ta (eng uzoq ishlayotgani birinchi)</h3>
+        <div class="spy-ads" id="spyAds"></div>
+        <p class="row-gap"><button class="btn white" type="button" id="spyMore" hidden>Yana ko'rsatish</button><a class="btn" href="${e(d.libraryLink)}" target="_blank" rel="noopener">Kutubxonada ochish ↗</a></p>`;
+      shown = 0; current = d.ads; more();
     } catch (err) { dlg.querySelector('p').textContent = err.message; }
   }
 
@@ -110,6 +142,9 @@
     if (ev.target.id === 'aiClear') { history = []; keep(); return renderLog(); }
     const s = ev.target.closest('[data-spy-page]');
     if (s) return openSpy(s.dataset.spyPage, s.dataset.spyName);
+    if (ev.target.id === 'spyMore') return more();
+    const v = ev.target.closest('.spy-thumb.has-video');
+    if (v && !v.querySelector('video')) { v.innerHTML = `<video src="${e(v.dataset.video)}" controls autoplay playsinline referrerpolicy="no-referrer"></video>`; return; }
     if (ev.target.closest('[data-close]') || ev.target === dlg) dlg.close();
   });
 })();
