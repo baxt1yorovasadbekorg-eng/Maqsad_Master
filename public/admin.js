@@ -255,18 +255,20 @@ if (pw) loadAll().catch((e) => { if (!e.silent) showLogin(e.message); }); else s
 // ---------- ilova sifatida o'rnatish (telefon va kompyuter) ----------
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
 (() => {
-  const btn = $('#installApp'); if (!btn) return;
+  const btn = $('#installApp'); const fab = $('#installFab'); if (!btn) return;
+  const show = (v) => { btn.hidden = !v; if (fab) fab.hidden = !v ; };
   const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
   if (standalone) return;
   const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
   let deferred = null;
-  if (ios) btn.hidden = false;
-  addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferred = e; btn.hidden = false; });
-  addEventListener('appinstalled', () => { btn.hidden = true; toast("Admin ilovasi o'rnatildi"); });
-  btn.addEventListener('click', async () => {
-    if (deferred) { deferred.prompt(); await deferred.userChoice.catch(() => {}); deferred = null; btn.hidden = true; return; }
+  if (ios) show(true);
+  addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferred = e; show(true); });
+  addEventListener('appinstalled', () => { show(false); toast("Admin ilovasi o'rnatildi"); });
+  const go = async () => {
+    if (deferred) { deferred.prompt(); await deferred.userChoice.catch(() => {}); deferred = null; show(false); return; }
     if (ios) { $('#iosDlg').showModal(); return; }
     toast("Brauzer menyusidan (⋮) \"Ilovani o'rnatish\" ni tanlang");
-  });
+  };
+  btn.addEventListener('click', go); fab?.addEventListener('click', go);
   $('#iosDlg')?.addEventListener('click', (e) => { if (e.target.closest('[data-close]') || e.target.id === 'iosDlg') $('#iosDlg').close(); });
 })();
