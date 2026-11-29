@@ -26,7 +26,7 @@ const server = http.createServer(async (req, res) => {
     res.writeHead(r.status, Object.fromEntries(r.headers));
     return res.end(Buffer.from(await r.arrayBuffer()));
   }
-  if (process.env.APP_MODE === 'admin' && url.pathname === '/') { res.writeHead(302, { Location: '/admin' }); return res.end(); }
+  if (process.env.APP_MODE === 'admin' && /^\/(index\.html)?$/.test(url.pathname)) { res.writeHead(302, { Location: '/admin' }); return res.end(); }
   if (url.pathname === '/favicon.ico') { res.writeHead(204); return res.end(); }
   if (url.pathname === '/robots.txt') { res.writeHead(200, { 'Content-Type': 'text/plain' }); return res.end('User-agent: *\nDisallow: /\n'); }
   const rel = url.pathname === '/' ? 'index.html' : /^\/admin\/?$/.test(url.pathname) ? 'admin.html' : normalize(url.pathname).replace(/^[/\\]+/, '');
