@@ -27,6 +27,9 @@ const server = http.createServer(async (req, res) => {
     return res.end(Buffer.from(await r.arrayBuffer()));
   }
   if (process.env.APP_MODE === 'admin' && /^\/(index\.html)?$/.test(url.pathname)) { res.writeHead(302, { Location: '/admin' }); return res.end(); }
+  // admin panel alohida ilovada: hisobot saytidagi /admin o'sha ilovaga yo'naltiriladi
+  const HUB_URL = (process.env.ADMIN_HUB_URL ?? 'https://admin-production-4fdaf3ba.up.railway.app').replace(/\/$/, '');
+  if (process.env.APP_MODE !== 'admin' && HUB_URL && /^\/(admin\/?|admin\.html|admin-manifest\.json)$/.test(url.pathname)) { res.writeHead(302, { Location: HUB_URL + '/admin' }); return res.end(); }
   if (url.pathname === '/favicon.ico') { res.writeHead(204); return res.end(); }
   if (url.pathname === '/robots.txt') { res.writeHead(200, { 'Content-Type': 'text/plain' }); return res.end('User-agent: *\nDisallow: /\n'); }
   const rel = url.pathname === '/' ? 'index.html' : /^\/admin\/?$/.test(url.pathname) ? 'admin.html' : normalize(url.pathname).replace(/^[/\\]+/, '');
