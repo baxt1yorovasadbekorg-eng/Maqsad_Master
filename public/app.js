@@ -548,9 +548,20 @@ async function exportPptx() {
     s.addText(v, { x: x + 0.2, y: 1.65, w: 2.6, h: 0.6, fontSize: 26, bold: true, color: BLUE, fontFace: FONT });
   });
   if (days.length) {
-    s.addChart(p.ChartType.bar, [{ name: 'Xarajat (USD)', labels: days.map(dm), values: days.map((d) => +(t.perDay[d] || 0).toFixed(2)) }], {
-      x: 0.5, y: 2.7, w: 12.3, h: 4.4, barDir: 'col', chartColors: ['2563EB'], showValue: true, dataLabelFontSize: 10,
-      catAxisLabelFontSize: 11, valAxisLabelFontSize: 10, showLegend: false, showTitle: true, title: 'Kunlik xarajat', titleFontSize: 14,
+    s.addChart(p.ChartType.line, [{ name: 'Xarajat (USD)', labels: days.map(dm), values: days.map((d) => +(t.perDay[d] || 0).toFixed(2)) }], {
+      x: 0.5, y: 2.7, w: 12.3, h: 4.4, chartColors: ['2563EB'], lineSize: 2.5, lineDataSymbol: 'circle', lineDataSymbolSize: 7,
+      showValue: true, dataLabelFontSize: 10, dataLabelPosition: 't', catAxisLabelFontSize: 11, valAxisLabelFontSize: 10,
+      showLegend: false, showTitle: true, title: 'Kunlik xarajat', titleFontSize: 14,
+    });
+  }
+
+  if (camps.length) {
+    s = p.addSlide();
+    s.addText("Kompaniyalar bo'yicha xarajat", { x: 0.5, y: 0.35, w: 12, h: 0.6, fontSize: 26, bold: true, color: INK, fontFace: FONT });
+    const sorted = [...camps].sort((a, b) => (b.spend || 0) - (a.spend || 0));
+    s.addChart(p.ChartType.bar, [{ name: 'Sarflandi (USD)', labels: sorted.map((c) => c.name), values: sorted.map((c) => +(c.spend || 0).toFixed(2)) }], {
+      x: 0.5, y: 1.1, w: 12.3, h: 5.9, barDir: 'bar', chartColors: ['2563EB'], showValue: true, dataLabelFontSize: 10,
+      catAxisLabelFontSize: 11, valAxisLabelFontSize: 10, showLegend: false,
     });
   }
 
@@ -589,6 +600,18 @@ async function exportPptx() {
   await p.writeFile({ fileName: fileBase() + '.pptx' });
 }
 
+// kunlik xarajat: chiziqli (line) grafik, SVG; PDF uchun
+function lineSvg(days, vals, { w = 640, h = 180 } = {}) {
+  const max = Math.max(...vals, 1) * 1.15, padL = 36, padR = 12, padT = 14, padB = 26;
+  const X = (i) => padL + (days.length < 2 ? 0 : i * (w - padL - padR) / (days.length - 1));
+  const Y = (v) => padT + (h - padT - padB) * (1 - v / max);
+  const pts = vals.map((v, i) => `${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join(' ');
+  const area = `${X(0).toFixed(1)},${h - padB} ${pts} ${X(vals.length - 1).toFixed(1)},${h - padB}`;
+  const grid = [0, 0.5, 1].map((f) => { const y = (padT + (h - padT - padB) * (1 - f)).toFixed(1); return `<line x1="${padL}" x2="${w - padR}" y1="${y}" y2="${y}" stroke="#e2e9f5"/><text x="${padL - 6}" y="${+y + 4}" font-size="10" text-anchor="end" fill="#5b6b88">$${Math.round(max * f / 1.15)}</text>`; }).join('');
+  const dots = vals.map((v, i) => `<circle cx="${X(i).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="3.5" fill="#1d4ed8"/><text x="${X(i).toFixed(1)}" y="${(Y(v) - 8).toFixed(1)}" font-size="10" font-weight="700" text-anchor="middle" fill="#0b1b3a">$${Math.round(v)}</text>`).join('');
+  const xl = days.map((d, i) => `<text x="${X(i).toFixed(1)}" y="${h - 8}" font-size="10" text-anchor="middle" fill="#5b6b88">${dm(d)}</text>`).join('');
+  return `<svg viewBox="0 0 ${w} ${h}" width="100%" height="${h}" xmlns="http://www.w3.org/2000/svg">${grid}<polygon points="${area}" fill="#2563eb" fill-opacity="0.12"/><polyline points="${pts}" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linejoin="round"/>${dots}${xl}</svg>`;
+}
 const chunk = (arr, n) => Array.from({ length: Math.ceil(arr.length / n) }, (_, i) => arr.slice(i * n, i * n + n));
 
 async function exportPdf() {
@@ -613,12 +636,10 @@ async function exportPdf() {
     ${data.mode === 'live' ? `<div style="display:flex;gap:10px;margin-bottom:16px">${[['Lidlar', t.leads], ['Perepiska', t.chats], ['Posesheniya', t.visits], ["Ro'yxatdan o'tish", t.regs]].filter(([, v], i) => i < 3 || v > 0).map(([l, v]) =>
         `<div class="r-kpi" style="flex:1;border:1px solid #e2e9f5;border-radius:12px;padding:12px 14px"><div style="font-size:11.5px;color:#5b6b88;font-weight:700">${l}</div><div style="font-size:21px;font-weight:800">${num(v || 0)}</div></div>`).join('')}</div>` : ''}
     ${days.length ? `<div class="r-row" style="border:1px solid #e2e9f5;border-radius:12px;padding:14px;margin-bottom:16px">
-      <div style="font-weight:800;margin-bottom:8px">Kunlik xarajat</div>
-      <div style="display:flex;align-items:flex-end;gap:6px;height:130px">${days.map((d, i) => `
-        <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:3px">
-          <div style="font-size:9.5px;font-weight:700">${vals[i] ? '$' + Math.round(vals[i]) : ''}</div>
-          <div style="width:100%;max-width:40px;height:${Math.max((vals[i] / max) * 100, 2)}px;background:#2563eb;border-radius:5px 5px 2px 2px"></div>
-          <div style="font-size:9.5px;color:#5b6b88">${dm(d)}</div></div>`).join('')}</div></div>` : ''}
+      <div style="font-weight:800;margin-bottom:4px">Kunlik xarajat</div>
+      <div style="font-size:11px;color:#5b6b88;margin-bottom:6px">O'rtacha kuniga ${money(vals.reduce((a, b) => a + b, 0) / Math.max(vals.length, 1))} · eng ko'p ${money(max / 1.15)}</div>
+      ${lineSvg(days, vals)}
+    </div>` : ''}
     ${camps.map((c) => `
       <div style="margin:18px 0 8px;page-break-before:auto">
         <div class="r-row" style="border-left:4px solid #2563eb;padding:4px 0 4px 10px;margin-bottom:8px">
