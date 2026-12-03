@@ -466,3 +466,6 @@ main section[id],main [id=videolar]{scroll-margin-top:70px}
 .pay-file{display:block;border:2px dashed var(--line);border-radius:14px;padding:16px;text-align:center;cursor:pointer;font-weight:700;margin:10px 0}
 .pay-file:hover{border-color:var(--accent);color:var(--accent)}
 .pay-file input{position:absolute;opacity:0;width:1px;height:1px}
+
+/* voronka bo'limi o'chirilgan sayt (HIDE_FUNNEL=1) */
+.nofunnel #funnel{display:none!important}

@@ -97,7 +97,7 @@ function setBrand(b) {
   document.title = 'Hisobotchi AI — ' + b;
 }
 const brandReady = fetch('/api/brand').then((r) => r.json()).then((j) => {
-  brandInfo = j; window.__brandInfo = j; if (!data) setBrand(j.brand);
+  brandInfo = j; window.__brandInfo = j; document.documentElement.classList.toggle('nofunnel', Boolean(j.funnelOff)); if (!data) setBrand(j.brand);
   if (!j.billing) $('#launchBtn').hidden = !j.launch;
   else if (!j.billing.started) {
     $('#loginNotice').textContent = `📢 ${dateUz(j.billing.startDate)}dan to'lov tizimi joriy etiladi. Tariflar: ${j.billing.tariffs.map((t) => `${t.name} ${som(t.price)}`).join(', ')}`;
