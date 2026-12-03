@@ -38,6 +38,12 @@ button{font:inherit}
 .logo{width:40px;height:40px;border-radius:12px;background:#fff;color:var(--hero-2);display:grid;place-items:center;box-shadow:0 6px 18px -6px rgba(0,0,0,.4)}
 .controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-end}
 .seg{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);opacity:0;pointer-events:none}
+.scope-chips{display:inline-flex;gap:4px;padding:4px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.24);border-radius:14px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.scope-chips button{appearance:none;border:0;background:transparent;color:rgba(255,255,255,.85);font:inherit;font-weight:600;font-size:14px;padding:8px 14px;border-radius:10px;cursor:pointer;transition:background .15s ease,color .15s ease}
+.scope-chips button:hover{background:rgba(255,255,255,.14)}
+.scope-chips button.on{background:#fff;color:#1d4ed8;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+.scope-chips button:focus-visible{outline:3px solid #93b4ff;outline-offset:2px}
 .hero select,.hero input[type=date]{appearance:none;-webkit-appearance:none;background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.28);border-radius:12px;padding:9px 12px;font:inherit;font-weight:600;color-scheme:dark}
 .hero select{padding-right:34px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
 .hero select option{color:#0b1b3a}

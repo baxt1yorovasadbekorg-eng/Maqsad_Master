@@ -33,7 +33,7 @@ if (location.hash.startsWith('#k=')) {
 }
 document.addEventListener('DOMContentLoaded', () => {
   const sc = sessionStorage.getItem('scope');
-  if (sc && $('#scope')) { $('#scope').value = sc; const sub = document.getElementById('brandSub'); if (sub) sub.textContent = sc === 'ru' ? 'Mono Mebel.ru · reklama kabineti' : 'Mono Mebel · reklama kabineti'; }
+  if (sc && $('#scope')) { $('#scope').value = sc; const sub = document.getElementById('brandSub'); if (sub) sub.textContent = sc === 'ru' ? 'Mono Mebel.ru · reklama kabineti' : 'Mono Mebel · reklama kabineti'; syncScopeChips(); }
 });
 if (new URLSearchParams(location.search).has('embed')) document.documentElement.classList.add('embed');
 
@@ -294,7 +294,19 @@ document.addEventListener('click', (e) => {
   selectedGroup[t.dataset.camp] = t.dataset.group;
   render();
 });
-$('#scope').addEventListener('change', () => { const ru = $('#scope').value === 'ru'; const sub = document.getElementById('brandSub'); if (sub) sub.textContent = ru ? 'Mono Mebel.ru · reklama kabineti' : 'Mono Mebel · reklama kabineti'; load(); });
+// bo'lim chiplari: tanlangan chip yashil/oq "faol" holatda; yashirin select bilan sinxron
+function syncScopeChips() {
+  const v = $('#scope').value === 'ru' ? 'ru' : 'main';
+  document.querySelectorAll('.scope-chips button').forEach((b) => {
+    const on = b.dataset.v === v; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on));
+  });
+}
+document.querySelectorAll('.scope-chips button').forEach((b) => b.addEventListener('click', () => {
+  if ($('#scope').value === b.dataset.v) return;
+  $('#scope').value = b.dataset.v; $('#scope').dispatchEvent(new Event('change'));
+}));
+$('#scope').addEventListener('change', () => { const ru = $('#scope').value === 'ru'; const sub = document.getElementById('brandSub'); if (sub) sub.textContent = ru ? 'Mono Mebel.ru · reklama kabineti' : 'Mono Mebel · reklama kabineti'; syncScopeChips(); load(); });
+syncScopeChips();
 $('#range').addEventListener('change', () => {
   const custom = $('#range').value === 'custom';
   $('#customDates').hidden = !custom;

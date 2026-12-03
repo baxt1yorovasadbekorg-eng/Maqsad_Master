@@ -20,7 +20,11 @@
     </div>
     <div class="controls">
       <div class="seg">
-        <select id="scope" aria-label="Bo'lim">
+        <div class="scope-chips" role="group" aria-label="Bo'lim">
+          <button type="button" data-v="main" class="on" aria-pressed="true">Mono Mebel</button>
+          <button type="button" data-v="ru" aria-pressed="false">Mono Mebel.ru</button>
+        </div>
+        <select id="scope" class="sr" aria-hidden="true" tabindex="-1">
           <option value="main">Mono Mebel</option>
           <option value="ru">Mono Mebel.ru</option>
         </select>
