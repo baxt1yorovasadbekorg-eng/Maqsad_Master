@@ -37,6 +37,25 @@
   async function loadGoal(canEdit) {
     canEditGoal = canEdit;
     try { drawGoal(await api('/api/goal')); } catch (err) { goalBox.hidden = true; }
+    try { drawPrevGoal(await api('/api/goal?month=' + prevMonth())); } catch (err) { /* o'tgan oy ixtiyoriy */ }
+  }
+  function prevMonth() {
+    const n = new Date(); const d = new Date(Date.UTC(n.getFullYear(), n.getMonth() - 1, 1));
+    return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0');
+  }
+  function drawPrevGoal(g) {
+    if (!g || !g.target) return;
+    const mName = MONTHS[Number(g.month.slice(5, 7)) - 1];
+    const box = document.getElementById('prevGoal') || goalBox.parentNode.insertBefore(Object.assign(document.createElement('section'), { id: 'prevGoal', className: 'card goal' }), goalBox.nextSibling);
+    box.innerHTML = `<div class="sec-h"><h2>📅 O'tgan oy · ${mName}</h2><span class="pill ${g.pct >= 100 ? 'ok' : 'warn'}">${g.pct >= 100 ? '✅ Bajarildi' : '⚠️ Bajarilmadi'}</span></div>
+      <div class="goal-top"><b>${int(g.done)}</b><span>/ ${int(g.target)} murojaat</span><em>${g.pct}%</em></div>
+      <div class="goal-bar"><i style="width:${Math.min(g.pct, 100)}%"></i></div>
+      <div class="goal-grid">
+        <div><small>Perepiska</small><b>${int(g.chats)}</b></div>
+        <div><small>Lid</small><b>${int(g.leads)}</b></div>
+        <div><small>Jami sarflandi</small><b>${usd(g.spend)}</b></div>
+        <div><small>1 murojaat narxi</small><b>${g.costPer != null ? usd(g.costPer) : '—'}</b></div>
+      </div>`;
   }
   function drawGoal(g) {
     goalBox.hidden = false;
