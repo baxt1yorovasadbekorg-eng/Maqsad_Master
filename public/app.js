@@ -54,7 +54,7 @@ function busy(text) { $('#busy').hidden = !text; if (text) $('#busyText').textCo
 
 async function load(fresh) {
   const r = $('#range').value;
-  const q = new URLSearchParams({ range: r });
+  const q = new URLSearchParams({ range: r, scope: $('#scope')?.value || 'main' });
   if (r === 'custom') { q.set('since', $('#since').value); q.set('until', $('#until').value); }
   if (fresh) q.set('refresh', '1');
   $('#refresh').disabled = true;
