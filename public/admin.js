@@ -105,7 +105,7 @@ async function cabinet(id) {
   try {
     const o = await api(`/api/admin/projects/${p.id}/open`);
     if (location.hash !== `#k/${id}`) return;
-    const src = `${o.url}/?embed=1#k=${encodeURIComponent(o.pass)}`;
+    const src = `${o.url}/?embed=1#k=${encodeURIComponent(o.pass)}${o.scope ? '&s=' + encodeURIComponent(o.scope) : ''}`;
     view.classList.add('full');
     view.innerHTML = `<iframe class="cab" title="${esc(p.name)} kabineti" src="${esc(src)}" allow="autoplay; fullscreen; clipboard-write" referrerpolicy="no-referrer"></iframe>`;
     head('Kabinet', `${p.name} — reklama hisoboti`, `<a class="btn ghost sm" href="${esc(o.url)}" target="_blank" rel="noopener">Saytni ochish ↗</a><button class="btn line sm" type="button" data-reload>Yangilash</button>`);
