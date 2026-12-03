@@ -24,9 +24,17 @@ let pw = '';
 try { pw = sessionStorage.getItem('pw') || ''; } catch {}
 // admin panel kabineti: parol manzil oxirida (#k=...) keladi va darhol manzildan olib tashlanadi
 if (location.hash.startsWith('#k=')) {
-  try { pw = decodeURIComponent(location.hash.slice(3)); sessionStorage.setItem('pw', pw); } catch {}
+  try {
+    const hp = new URLSearchParams(location.hash.slice(1));
+    pw = hp.get('k') || ''; sessionStorage.setItem('pw', pw);
+    if (hp.get('s')) sessionStorage.setItem('scope', hp.get('s'));
+  } catch {}
   history.replaceState(null, '', location.pathname + location.search);
 }
+document.addEventListener('DOMContentLoaded', () => {
+  const sc = sessionStorage.getItem('scope');
+  if (sc && $('#scope')) { $('#scope').value = sc; const sub = document.getElementById('brandSub'); if (sub) sub.textContent = sc === 'ru' ? 'Mono Mebel.ru · reklama kabineti' : 'Mono Mebel · reklama kabineti'; }
+});
 if (new URLSearchParams(location.search).has('embed')) document.documentElement.classList.add('embed');
 
 async function api(path, opts = {}) {
