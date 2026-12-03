@@ -286,6 +286,7 @@ document.addEventListener('click', (e) => {
   selectedGroup[t.dataset.camp] = t.dataset.group;
   render();
 });
+$('#scope').addEventListener('change', () => { const ru = $('#scope').value === 'ru'; const sub = document.getElementById('brandSub'); if (sub) sub.textContent = ru ? 'Mono Mebel.ru · reklama kabineti' : 'Mono Mebel · reklama kabineti'; load(); });
 $('#range').addEventListener('change', () => {
   const custom = $('#range').value === 'custom';
   $('#customDates').hidden = !custom;
