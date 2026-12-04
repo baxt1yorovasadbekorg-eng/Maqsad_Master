@@ -141,3 +141,77 @@ a{color:var(--accent)}
 .side{background:linear-gradient(180deg,rgba(15,23,42,.72),rgba(2,6,23,.82)) !important;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-right:1px solid rgba(255,255,255,.08)}
 .app{background:radial-gradient(1200px 600px at 10% -10%,rgba(37,99,235,.35),transparent 60%),radial-gradient(900px 500px at 100% 0%,rgba(34,197,94,.18),transparent 55%),#0b1222 !important}
 .toast{backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);background:rgba(15,23,42,.6) !important;border:1px solid rgba(255,255,255,.15)}
+
+/* ===== Yangi admin dizayni: Solvik (qorong'i shisha, lime aksent) + Fernly (yashil kartalar) ===== */
+:root,:root:not([data-theme="light"]){
+  --bg:#07110d;--card:rgba(255,255,255,.05);--ink:#f1f7f3;--muted:#9fb3a8;--line:rgba(255,255,255,.09);
+  --accent:#c8f169;--accent-2:#b5e04f;--accent-soft:rgba(200,241,105,.12);
+  --side:#06100c;--side-ink:#b9cbc1;--side-act:rgba(200,241,105,.16);
+  --ok:#7ee2a8;--ok-bg:rgba(126,226,168,.12);--off:#f7c66b;--off-bg:rgba(247,198,107,.12);--del:#ff8a80;--del-bg:rgba(255,138,128,.12);
+  --green:#1f7a4d;--green-2:#0d3d28;color-scheme:dark}
+body{background:var(--bg);color:var(--ink)}
+.app{background:radial-gradient(900px 500px at 0% 0%,rgba(31,122,77,.28),transparent 60%),radial-gradient(800px 500px at 100% 100%,rgba(200,241,105,.08),transparent 60%),var(--bg) !important}
+
+/* sidebar: Fernly kabi yumaloq faol element, Solvik kabi yengil shisha */
+.side{background:rgba(6,16,12,.72) !important;border-right:1px solid var(--line)}
+.brand{border-bottom-color:var(--line)}
+.logo{background:var(--accent);color:#0b1a10}
+.nav-i{border-radius:14px;font-weight:700}
+.nav-i:hover{background:rgba(255,255,255,.05)}
+.nav-i.on{background:var(--accent);color:#0b1a10 !important;box-shadow:0 6px 18px rgba(200,241,105,.18)}
+.nav-i.on .dot{background:#0b1a10}
+.nav-i .cnt{background:#ff8a80;color:#2a0a08}
+.side-out{border-color:var(--line);border-radius:14px}
+
+/* yuqori panel: shisha, minimal */
+.bar{background:rgba(255,255,255,.03);border-bottom:1px solid var(--line);color:var(--ink);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);padding:20px 28px}
+.eyebrow{color:var(--muted);opacity:1}
+.bar h1{font-size:26px;font-weight:800;letter-spacing:-.01em}
+.bar .btn.line{border-color:var(--line);color:var(--ink);background:rgba(255,255,255,.04)}
+.bar .btn.ghost{background:var(--accent-soft);color:var(--accent)}
+.burger{background:var(--accent-soft);color:var(--accent)}
+
+/* tugmalar: asosiy lime "+ Yangi" tugmasi (Solvik) */
+.btn{background:var(--accent);color:#0b1a10;border-radius:999px;font-weight:800}
+.btn:hover{background:var(--accent-2)}
+.btn.ghost{background:var(--accent-soft);color:var(--accent)}
+.btn.line{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.danger{background:var(--del);color:#2a0a08}
+.btn.ok{background:var(--ok);color:#06210f}
+.btn.sm{border-radius:999px}
+
+/* kartalar: shisha, katta radius */
+.card,.login-card,.cab-empty{background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.025)) !important;border:1px solid var(--line) !important;border-radius:22px !important;box-shadow:0 14px 40px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.06) !important}
+.card h2{font-size:20px;font-weight:800}
+.muted{color:var(--muted)}
+
+/* KPI kartalar (Fernly): birinchisi to'liq yashil, qolganlari shisha */
+.stat{border:1px solid var(--line);border-radius:20px;padding:18px 20px;background:rgba(255,255,255,.04);position:relative}
+.stat small{color:var(--muted);font-weight:600}
+.stat b{font-size:28px;font-weight:800;letter-spacing:-.02em}
+.grid.g3 .stat:first-child{background:linear-gradient(150deg,var(--green),var(--green-2));border-color:transparent;color:#eafff2}
+.grid.g3 .stat:first-child small{color:rgba(234,255,242,.75)}
+.grid.g3 .stat:first-child b{color:#fff}
+
+/* chiplar (Solvik filtr chiplari) */
+.chipb{background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:8px 16px}
+.chipb:hover{background:rgba(255,255,255,.09)}
+.chipb.on{background:var(--accent);border-color:var(--accent);color:#0b1a10}
+.filters{padding:4px;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:999px;width:max-content;max-width:100%}
+
+/* pill / holat belgilari */
+.pill{background:var(--accent-soft);color:var(--accent);border-radius:999px}
+.pill.ok{background:var(--ok-bg);color:var(--ok)}
+.pill.wait{background:var(--off-bg);color:var(--off)}
+.pill.bad{background:var(--del-bg);color:var(--del)}
+
+/* ro'yxat elementlari va tariflar */
+.order{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:18px}
+.plan{border:1px solid var(--line);border-radius:18px;background:rgba(255,255,255,.03)}
+.plan.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+.form input,.form select,.login-card input,.pw-wrap input{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:14px;color:var(--ink)}
+.form input:focus,.form select:focus,.login-card input:focus{outline:2px solid var(--accent);outline-offset:0}
+.login{background:radial-gradient(900px 500px at 20% 0%,rgba(31,122,77,.5),transparent 60%),#07110d}
+.login-card .logo.big{background:var(--accent);color:#0b1a10}
+
+@media (max-width:900px){.bar{padding:14px 16px}.stat b{font-size:24px}}
