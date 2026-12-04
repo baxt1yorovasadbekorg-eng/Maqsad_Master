@@ -142,59 +142,59 @@ a{color:var(--accent)}
 .app{background:radial-gradient(1200px 600px at 10% -10%,rgba(37,99,235,.35),transparent 60%),radial-gradient(900px 500px at 100% 0%,rgba(34,197,94,.18),transparent 55%),#0b1222 !important}
 .toast{backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);background:rgba(15,23,42,.6) !important;border:1px solid rgba(255,255,255,.15)}
 
-/* ===== Admin dizayni: faqat Solvik uslubi (qorong'i shisha, lime aksent) ===== */
+/* ===== Admin dizayni: oq fon, Solvik uslubidagi elementlar (lime aksent, qora sidebar) ===== */
 :root,:root:not([data-theme="light"]){
-  --bg:#0c1215;--card:rgba(255,255,255,.05);--ink:#eef3f1;--muted:#8d9a98;--line:rgba(255,255,255,.1);
-  --accent:#d4f35c;--accent-2:#c3e645;--accent-soft:rgba(212,243,92,.12);
-  --side:#0c1215;--side-ink:#aab6b3;--side-act:rgba(255,255,255,.12);
-  --ok:#86e3a6;--ok-bg:rgba(134,227,166,.12);--off:#f5c66b;--off-bg:rgba(245,198,107,.12);--del:#ff8f86;--del-bg:rgba(255,143,134,.12);
-  color-scheme:dark}
+  --bg:#ffffff;--card:#ffffff;--ink:#0c1215;--muted:#6b7673;--line:#e6ebe9;
+  --accent:#d4f35c;--accent-2:#c3e645;--accent-soft:#f1fbc9;
+  --side:#0c1215;--side-ink:#aab6b3;--side-act:#1f2a2e;
+  --ok:#1f9d55;--ok-bg:#e6f7ec;--off:#a16207;--off-bg:#fdf3dc;--del:#dc2626;--del-bg:#fdecec;
+  color-scheme:light}
 body{background:var(--bg);color:var(--ink)}
-.app{background:radial-gradient(900px 520px at 20% -10%,rgba(60,110,120,.22),transparent 60%),radial-gradient(700px 480px at 100% 100%,rgba(212,243,92,.05),transparent 60%),var(--bg) !important}
+.app{background:#ffffff !important}
 
-/* sidebar: Solvik'dagi yengil shisha, faol element — shisha pill */
-.side{background:rgba(12,18,21,.7) !important;border-right:1px solid var(--line)}
+/* sidebar: Solvik kabi qora, faol element — qora pill */
+.side{background:#0c1215 !important;border-right:1px solid #0c1215}
 .brand{border-bottom-color:var(--line)}
 .logo{background:var(--accent);color:#0c1215}
 .nav-i{border-radius:14px;font-weight:700}
-.nav-i:hover{background:rgba(255,255,255,.05)}
-.nav-i.on{background:rgba(255,255,255,.12);color:#fff !important;box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+.nav-i:hover{background:rgba(255,255,255,.07)}
+.nav-i.on{background:#ffffff;color:#0c1215 !important;box-shadow:0 4px 14px rgba(0,0,0,.25)}
 .nav-i.on .dot{background:var(--accent)}
 .nav-i .cnt{background:var(--accent);color:#0c1215}
 .side-out{border-color:var(--line);border-radius:14px}
 
 /* yuqori panel: shisha */
-.bar{background:rgba(255,255,255,.03);border-bottom:1px solid var(--line);color:var(--ink);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);padding:20px 28px}
+.bar{background:#ffffff;border-bottom:1px solid var(--line);color:var(--ink);padding:20px 28px}
 .eyebrow{color:var(--muted);opacity:1}
 .bar h1{font-size:26px;font-weight:800;letter-spacing:-.01em}
-.bar .btn.line{border-color:var(--line);color:var(--ink);background:rgba(255,255,255,.06)}
-.bar .btn.ghost{background:rgba(255,255,255,.08);color:var(--ink)}
-.burger{background:rgba(255,255,255,.08);color:var(--ink)}
+.bar .btn.line{border-color:var(--line);color:var(--ink);background:#fff}
+.bar .btn.ghost{background:#f1f5f3;color:var(--ink)}
+.burger{background:#f1f5f3;color:var(--ink)}
 
 /* tugmalar: lime "+ New deal" uslubi */
 .btn{background:var(--accent);color:#0c1215;border-radius:999px;font-weight:800}
 .btn:hover{background:var(--accent-2)}
-.btn.ghost{background:rgba(255,255,255,.08);color:var(--ink)}
+.btn.ghost{background:#f1f5f3;color:var(--ink)}
 .btn.line{background:transparent;color:var(--ink);border-color:var(--line)}
 .btn.danger{background:var(--del);color:#2a0a08}
 .btn.ok{background:var(--ok);color:#06210f}
 .btn.sm{border-radius:999px}
 
 /* kartalar: shisha, katta radius */
-.card,.login-card,.cab-empty{background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.025)) !important;border:1px solid var(--line) !important;border-radius:22px !important;box-shadow:0 14px 40px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.06) !important}
+.card,.login-card,.cab-empty{background:#ffffff !important;border:1px solid var(--line) !important;border-radius:22px !important;box-shadow:0 10px 30px rgba(12,18,21,.07) !important}
 .card h2{font-size:20px;font-weight:800}
 .muted{color:var(--muted)}
 
 /* KPI kartalar: hammasi bir xil shisha */
-.stat{border:1px solid var(--line);border-radius:20px;padding:18px 20px;background:rgba(255,255,255,.04);position:relative}
+.stat{border:1px solid var(--line);border-radius:20px;padding:18px 20px;background:#ffffff;position:relative}
 .stat small{color:var(--muted);font-weight:600}
 .stat b{font-size:28px;font-weight:800;letter-spacing:-.02em}
 
 /* chiplar (Solvik filtr chiplari) */
-.chipb{background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:8px 16px}
-.chipb:hover{background:rgba(255,255,255,.09)}
-.chipb.on{background:var(--accent);border-color:var(--accent);color:#0b1a10}
-.filters{padding:4px;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:999px;width:max-content;max-width:100%}
+.chipb{background:#fff;border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:8px 16px}
+.chipb:hover{background:#f1f5f3}
+.chipb.on{background:var(--accent);border-color:var(--accent);color:#0c1215}
+.filters{padding:4px;background:#f1f5f3;border:1px solid var(--line);border-radius:999px;width:max-content;max-width:100%}
 
 /* pill / holat belgilari */
 .pill{background:var(--accent-soft);color:var(--accent);border-radius:999px}
@@ -203,12 +203,12 @@ body{background:var(--bg);color:var(--ink)}
 .pill.bad{background:var(--del-bg);color:var(--del)}
 
 /* ro'yxat elementlari va tariflar */
-.order{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:18px}
-.plan{border:1px solid var(--line);border-radius:18px;background:rgba(255,255,255,.03)}
+.order{background:#fff;border:1px solid var(--line);border-radius:18px}
+.plan{border:1px solid var(--line);border-radius:18px;background:#fff}
 .plan.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
-.form input,.form select,.login-card input,.pw-wrap input{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:14px;color:var(--ink)}
+.form input,.form select,.login-card input,.pw-wrap input{background:#fff;border:1px solid var(--line);border-radius:14px;color:var(--ink)}
 .form input:focus,.form select:focus,.login-card input:focus{outline:2px solid var(--accent);outline-offset:0}
-.login{background:radial-gradient(900px 500px at 20% 0%,rgba(60,110,120,.35),transparent 60%),#0c1215}
+.login{background:#f4f6f5}
 .login-card .logo.big{background:var(--accent);color:#0c1215}
 
 @media (max-width:900px){.bar{padding:14px 16px}.stat b{font-size:24px}}
