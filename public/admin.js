@@ -74,12 +74,44 @@ function nav() {
 }
 function head(eyebrow, title, acts = '') { $('#eyebrow').textContent = eyebrow; $('#title').textContent = title; $('#barActs').innerHTML = acts; }
 
+// ---------- yuqori asboblar paneli: qidiruv, loyiha chiplari, Board/List, yuklab olish, yangi ----------
+const initials = (s) => esc(String(s).trim().split(/\s+/).slice(0, 2).map((w) => w[0] || '').join('').toUpperCase());
+function toolbar(h) {
+  const tb = $('#toolbar');
+  if (!tb) return;
+  if (h.startsWith('k/') || !info) { tb.hidden = true; return; }
+  tb.hidden = false;
+  const mode = localStorage.getItem('adminMode') === 'list' ? 'list' : 'board';
+  $('#view').classList.toggle('list', mode === 'list');
+  tb.innerHTML = `
+    <label class="tb-search"><span aria-hidden="true">🔍</span><input id="tbQ" type="search" placeholder="Qidirish…" aria-label="Qidirish"></label>
+    <div class="tb-avatars" role="group" aria-label="Loyihalar">${info.projects.map((p) => `<button type="button" class="av ${h === 'k/' + p.id ? 'on' : ''}" data-go="k/${esc(p.id)}" title="${esc(p.name)}"><span>${initials(p.name)}</span></button>`).join('')}</div>
+    <div class="tb-mode" role="group" aria-label="Ko'rinish">
+      <button type="button" data-mode="board" class="${mode === 'board' ? 'on' : ''}" aria-pressed="${mode === 'board'}">Board</button>
+      <button type="button" data-mode="list" class="${mode === 'list' ? 'on' : ''}" aria-pressed="${mode === 'list'}">List</button>
+    </div>
+    <button type="button" class="tb-ico" id="tbPrint" title="Yuklab olish (PDF)" aria-label="Yuklab olish">⤓</button>
+    <button type="button" class="btn tb-new" data-go="qoshish">+ Yangi loyiha</button>`;
+  $('#tbQ').addEventListener('input', (e) => {
+    const q = e.target.value.trim().toLowerCase();
+    document.querySelectorAll('#view .order, #view .plan').forEach((el) => { el.hidden = Boolean(q) && !el.textContent.toLowerCase().includes(q); });
+  });
+}
+document.addEventListener('click', (e) => {
+  const go = e.target.closest('#toolbar [data-go]');
+  if (go) { location.hash = go.dataset.go; return; }
+  const md = e.target.closest('#toolbar [data-mode]');
+  if (md) { try { localStorage.setItem('adminMode', md.dataset.mode); } catch {} toolbar(location.hash.slice(1)); return; }
+  if (e.target.closest('#tbPrint')) window.print();
+});
+
 function route() {
   const h = location.hash.slice(1);
   $('#side').classList.remove('open');
   const view = $('#view'); view.classList.remove('full');
   if (!h) { const first = info.projects[0]; location.replace(first ? `#k/${first.id}` : '#qoshish'); return; }
   nav();
+  toolbar(h);
   if (h.startsWith('k/')) return cabinet(h.slice(2));
   if (h === 'tolovlar') return payments();
   if (h === 'tariflar') return tariffs();
