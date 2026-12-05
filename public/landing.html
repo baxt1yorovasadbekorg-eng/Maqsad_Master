@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Uyum Mebel — buyurtma berish</title>
+<meta name="description" content="Uyum Mebel: buyurtma qoldiring, menejerimiz siz bilan bog'lanadi.">
+<!-- Meta Pixel: PIXEL_ID ni qo'ying, keyin quyidagi blokni oching
+<script>!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','PIXEL_ID');fbq('track','PageView');</script>
+-->
+<style>
+:root{--bg:#0c1215;--card:#ffffff;--ink:#0c1215;--muted:#5d6b68;--accent:#d4f35c;--line:#e3e9e7}
+*{box-sizing:border-box}
+html,body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:#f4f6f5}
+.hero{background:radial-gradient(900px 500px at 15% -10%,rgba(212,243,92,.25),transparent 60%),var(--bg);color:#fff;padding:56px 20px 110px}
+.wrap{max-width:1040px;margin:0 auto}
+.brand{font-weight:800;letter-spacing:.02em;font-size:18px;display:flex;align-items:center;gap:10px}
+.brand i{width:30px;height:30px;border-radius:10px;background:var(--accent);display:inline-block}
+h1{font-size:clamp(30px,5vw,52px);line-height:1.08;margin:36px 0 14px;max-width:640px;letter-spacing:-.02em}
+.lead{font-size:18px;color:#c7d3cf;max-width:560px;line-height:1.5}
+.perks{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.perks span{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);padding:8px 14px;border-radius:999px;font-size:14px;font-weight:600}
+.card{background:var(--card);border-radius:22px;padding:26px;box-shadow:0 18px 50px rgba(12,18,21,.12);max-width:440px;margin:-80px 0 0 auto;position:relative;border:1px solid var(--line)}
+@media (max-width:900px){.card{margin:-70px auto 0}}
+.card h2{margin:0 0 4px;font-size:22px}
+.card p{margin:0 0 16px;color:var(--muted);font-size:14.5px}
+form{display:grid;gap:12px}
+label{display:grid;gap:6px;font-size:13.5px;font-weight:700}
+input,select{font:inherit;font-size:16px;padding:13px 14px;border:1px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);width:100%}
+input:focus,select:focus{outline:2px solid var(--accent);outline-offset:0;border-color:#b9d646}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+button{font:inherit;font-weight:800;font-size:16px;border:0;border-radius:999px;padding:15px;background:var(--accent);color:#0c1215;cursor:pointer;margin-top:4px}
+button:disabled{opacity:.6;cursor:default}
+.msg{font-size:14px;font-weight:600;min-height:20px;margin:0}
+.msg.err{color:#b42318}.msg.ok{color:#117a3d}
+.small{font-size:12px;color:var(--muted);margin-top:6px}
+.sec{padding:56px 20px;max-width:1040px;margin:0 auto}
+.sec h3{font-size:24px;margin:0 0 18px;letter-spacing:-.01em}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.item{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px}
+.item b{display:block;margin-bottom:6px;font-size:16px}
+.item p{margin:0;color:var(--muted);font-size:14.5px;line-height:1.5}
+footer{padding:26px 20px 40px;text-align:center;color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+<section class="hero">
+  <div class="wrap">
+    <div class="brand"><i></i>UYUM MEBEL</div>
+    <h1>Orzingizdagi mebel — tayyor loyiha bilan</h1>
+    <p class="lead">Ariza qoldiring. Menejerimiz qisqa vaqt ichida telefon orqali bog'lanib, o'lchov va narxni aytadi.</p>
+    <div class="perks">
+      <span>Bepul o'lchov</span><span>Muddatli kafolat</span><span>Montaj kiritilgan</span>
+    </div>
+  </div>
+</section>
+
+<div class="wrap">
+  <section class="card" id="lead">
+    <h2>Buyurtma qoldiring</h2>
+    <p>Ma'lumotlaringiz faqat buyurtma uchun ishlatiladi.</p>
+    <form id="leadForm" novalidate>
+      <label>Ismingiz
+        <input name="name" autocomplete="name" placeholder="Masalan: Aziz" required minlength="2" maxlength="100">
+      </label>
+      <label>Telefon raqamingiz
+        <input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+998 90 123 45 67" required>
+      </label>
+      <label>Shahar / tuman
+        <input name="city" placeholder="Masalan: Toshkent, Yunusobod" maxlength="80">
+      </label>
+      <label>Qaysi mebel kerak?
+        <select name="product">
+          <option value="">Tanlang</option>
+          <option>Oshxona mebeli</option>
+          <option>Yotoqxona mebeli</option>
+          <option>Mehmonxona mebeli</option>
+          <option>Shkaf / kiyim javoni</option>
+          <option>Boshqa</option>
+        </select>
+      </label>
+      <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <button type="submit" id="btn">Ariza yuborish</button>
+      <p class="msg" id="msg" role="status"></p>
+      <p class="small">Yuborish orqali maxfiylik shartlariga rozilik bildirasiz.</p>
+    </form>
+  </section>
+</div>
+
+<section class="sec">
+  <h3>Nega aynan biz</h3>
+  <div class="grid">
+    <div class="item"><b>Aniq o'lchov</b><p>Xonangizga kelib o'lchaymiz, loyiha va narx oldindan kelishiladi.</p></div>
+    <div class="item"><b>Sifatli materiallar</b><p>Materiallar va furnitura haqida aniq ma'lumot beramiz.</p></div>
+    <div class="item"><b>Montaj va kafolat</b><p>O'rnatish va kafolat shartlari shartnomada yoziladi.</p></div>
+  </div>
+</section>
+
+<footer>© Uyum Mebel</footer>
+
+<script>
+// Server manzili: web xizmatining domeni (Railway). Deploydan keyin shu yerni almashtiring.
+const LEAD_API = 'https://REPLACE-WEB-DOMAIN/api/leads/site';
+const form = document.getElementById('leadForm');
+const msg = document.getElementById('msg');
+const btn = document.getElementById('btn');
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  msg.className = 'msg'; msg.textContent = '';
+  const d = Object.fromEntries(new FormData(form).entries());
+  if (!d.name || d.name.trim().length < 2) return showErr("Ismingizni kiriting");
+  if (String(d.phone || '').replace(/\D/g, '').length < 9) return showErr("Telefon raqamini to'g'ri kiriting");
+  btn.disabled = true; btn.textContent = 'Yuborilmoqda…';
+  try {
+    const r = await fetch(LEAD_API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || 'Xatolik yuz berdi');
+    form.reset();
+    msg.className = 'msg ok'; msg.textContent = 'Rahmat! Tez orada siz bilan bog\'lanamiz.';
+    if (window.fbq) fbq('track', 'Lead');
+  } catch (err) {
+    showErr(err.message === 'Failed to fetch' ? "Internet bilan muammo. Qayta urinib ko'ring" : err.message);
+  } finally {
+    btn.disabled = false; btn.textContent = 'Ariza yuborish';
+  }
+});
+function showErr(t) { msg.className = 'msg err'; msg.textContent = t; }
+</script>
+</body>
+</html>
