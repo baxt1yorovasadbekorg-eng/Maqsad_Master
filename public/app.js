@@ -62,6 +62,26 @@ function toast(msg) {
 }
 function busy(text) { $('#busy').hidden = !text; if (text) $('#busyText').textContent = text; }
 
+// Bugungi lidlar: Facebook (Meta) va sayt lidlari, sifatli/sifatsiz soni, bot/CAPI holati
+async function loadLeads() {
+  const box = $('#leads');
+  if (!me || !me.perms || !me.perms.leads) { box.hidden = true; return; }
+  try {
+    const j = await api('/api/leads/report');
+    const ago = (t) => { if (!t) return "yo'q"; const m = Math.round((Date.now() - t) / 60000); return m < 60 ? `${m} daqiqa oldin` : `${Math.round(m / 60)} soat oldin`; };
+    const capi = !j.capi ? "hali yo'q" : j.capi.ok ? `✅ ishlayapti (${ago(j.capi.at)})` : `❌ xato: ${esc(j.capi.err)}`;
+    box.hidden = false;
+    box.innerHTML = `<div class="card-head"><div><h2>Bugungi lidlar</h2><p class="muted sm">Facebook reklamasi va sayt formasi. Sifatni Telegram'dagi ✅/❌ tugmalari bilan belgilanadi.</p></div></div>
+      <div class="grid g3">
+        <div class="card"><small class="muted">Facebook (Meta) bugun</small><h3>${j.fb && j.fb.count != null ? j.fb.count : '—'}</h3></div>
+        <div class="card"><small class="muted">Sayt formasi bugun</small><h3>${j.site}</h3></div>
+        <div class="card"><small class="muted">Sifatli / Sifatsiz</small><h3>${j.good} / ${j.bad}</h3></div>
+      </div>
+      <p class="muted sm">Hali baholanmagan: ${j.pending} ta · Oxirgi lid: ${ago(j.lastLeadAt)} · Meta'ga yuborish (CAPI): ${capi}</p>
+      ${j.fb && j.fb.error ? `<p class="muted sm">Meta xatosi: ${esc(j.fb.error)}</p>` : ''}`;
+  } catch { box.hidden = true; }
+}
+
 async function load(fresh) {
   const r = $('#range').value;
   const q = new URLSearchParams({ range: r });
@@ -73,7 +93,7 @@ async function load(fresh) {
     if (brandInfo.billing) await refreshMe();
     const j = await api('/api/data?' + q);
     locked(false);
-    data = j; render();
+    data = j; render(); loadLeads();
     window.showFunnel?.(me, api);
     window.showInsights?.(me, api, data);
     window.showExtra?.(me, api, data);
