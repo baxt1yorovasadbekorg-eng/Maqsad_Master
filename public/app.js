@@ -151,11 +151,18 @@ function model() {
   }).sort((a, b) => (b.spend || 0) - (a.spend || 0));
 }
 
+// Yoqilgan videolar soni: bitta video bir nechta kompaniyaga joylangan bo'lsa, bir marta sanaladi
+function uniqVideoCount(camps) {
+  const seen = new Set();
+  for (const c of camps) for (const a of c.ads) seen.add(a.videoId ? 'v:' + a.videoId : 'n:' + String(a.name || '').toLowerCase().trim());
+  return seen.size;
+}
+
 function render() {
   const { totals: t, days } = data;
   setBrand(data.brand);
   const camps = model();
-  const activeAds = camps.reduce((s, c) => s + c.ads.length, 0);
+  const activeAds = uniqVideoCount(camps);
   $('#rangeEyebrow').textContent = (RANGE_LABEL[data.range?.key] || 'Hisobot') + (days.length ? ' · ' + rangeText() : '');
   $('#kpis').innerHTML = [
     ['spend', 'Jami xarajat', money(t.spend)],
@@ -526,7 +533,7 @@ async function exportXlsx() {
     ['Davr', rangeText()],
     ['Jami xarajat (USD)', +t.spend.toFixed(2)],
     ['Kunlik byudjet, faol (USD)', t.activeDailyBudget ?? ''],
-    ['Yoqilgan videolar', camps.reduce((s, c) => s + c.ads.length, 0)],
+    ['Yoqilgan videolar', uniqVideoCount(camps)],
     ['Yoqilgan kompaniyalar', camps.length],
     ['Lidlar', t.leads ?? ''], ['Perepiska', t.chats ?? ''], ['Posesheniya', t.visits ?? ''], ["Ro'yxatdan o'tish", t.regs ?? ''],
     ['Tayyorlangan', new Date().toLocaleString('uz-UZ')],
@@ -560,7 +567,7 @@ async function exportPptx() {
   s = p.addSlide();
   s.addText('Umumiy ko\'rsatkichlar', { x: 0.5, y: 0.35, w: 12, h: 0.6, fontSize: 26, bold: true, color: INK, fontFace: FONT });
   const k = [['Jami xarajat', money(t.spend)], ['Kunlik byudjet (faol)', t.activeDailyBudget == null ? '—' : money(t.activeDailyBudget)],
-    ['Yoqilgan videolar', String(camps.reduce((a, c) => a + c.ads.length, 0))], ['Yoqilgan kompaniyalar', String(camps.length)]];
+    ['Yoqilgan videolar', String(uniqVideoCount(camps))], ['Yoqilgan kompaniyalar', String(camps.length)]];
   k.forEach(([l, v], i) => {
     const x = 0.5 + i * 3.1;
     s.addShape(p.ShapeType.roundRect, { x, y: 1.15, w: 2.9, h: 1.25, fill: { color: 'EAF1FF' }, line: { color: 'EAF1FF' }, rectRadius: 0.12 });
@@ -650,7 +657,7 @@ async function exportPdf() {
     </div>
     <div style="display:flex;gap:10px;margin-bottom:16px">
       ${[['Jami xarajat', money(t.spend)], ['Kunlik byudjet (faol)', t.activeDailyBudget == null ? '—' : money(t.activeDailyBudget)],
-        ['Yoqilgan videolar', camps.reduce((a, c) => a + c.ads.length, 0)], ['Yoqilgan kompaniyalar', camps.length]].map(([l, v]) =>
+        ['Yoqilgan videolar', uniqVideoCount(camps)], ['Yoqilgan kompaniyalar', camps.length]].map(([l, v]) =>
         `<div class="r-kpi" style="flex:1;background:#eaf1ff;border-radius:12px;padding:12px 14px"><div style="font-size:11.5px;color:#5b6b88;font-weight:700">${l}</div><div style="font-size:21px;font-weight:800;color:#1d4ed8">${v}</div></div>`).join('')}
     </div>
     ${data.mode === 'live' ? `<div style="display:flex;gap:10px;margin-bottom:16px">${[['Lidlar', t.leads], ['Perepiska', t.chats], ['Posesheniya', t.visits], ["Ro'yxatdan o'tish", t.regs]].filter(([, v], i) => i < 3 || v > 0).map(([l, v]) =>
