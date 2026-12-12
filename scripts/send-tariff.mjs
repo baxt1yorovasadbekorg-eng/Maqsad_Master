@@ -10,11 +10,11 @@ if (!token || !chatId) { console.error('TG_BOT_TOKEN yoki TG_CHAT_ID yo\'q'); pr
 
 const here = dirname(fileURLToPath(import.meta.url));
 const photo = await readFile(join(here, 'assets', 'tarif-eslatma.png'));
-const caption = "To'lov sanasi keldi. Davom etish uchun tarifni tanlang:\n\n"
+const caption = "To'lov sanasi keldi. Davom etish uchun tarifni tanlang va saytda to'lang:\n\n"
   + "• Standard — 150 000 so'm (30 kun)\n"
   + "• Pro — 250 000 so'm (30 kun)\n"
   + "• Max — 300 000 so'm (30 kun)\n\n"
-  + "Tarif tanlash uchun botga yozing.";
+  + "Tarif tanlash va to'lov: https://web-production-8f49d13b.up.railway.app";
 
 const f = new FormData();
 f.append('chat_id', String(chatId));
