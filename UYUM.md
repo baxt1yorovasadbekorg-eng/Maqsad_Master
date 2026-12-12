@@ -64,3 +64,32 @@ Ikkita servis, ikkalasi `uyum-tariflar` tarmog'idan ishlaydi:
 - Tokenlar faqat Railway Variables'da turadi, kodda ham, chatda ham yo'q.
 - Parolni taxmin qilishga qarshi himoya: bitta manzildan 10 daqiqada 30 ta xato urinish bo'lsa, kirish yopiladi.
 - Pul ma'lumoti tarifga kirmasa, serverning o'zida olib tashlanadi va brauzerga umuman yuborilmaydi.
+
+## CRM → Meta CAPI (sotuvchi CRM ulanishi)
+
+Endpointlar:
+- `POST /api/crm/events` — `{ "events": [{ "type", "id", "date?", "phone?", "ig?", "seller?", "product?" }] }`. Sarlavha: `Authorization: Bearer <CRM_SECRET>`.
+- `GET /api/crm/status` — jurnal bo'yicha sanoq (kalit kerak).
+- `GET /api/crm/status`, `POST /api/crm/events` brauzerdan CORS bilan ishlaydi.
+
+Bosqichlar (`type`): `inquiry`, `conversation`, `meeting`, `purchase`, `unqualified`. Har biri Meta'ga alohida hodisa.
+Optimallashtirish: uchrashuv (`meeting`) asosiy, sotuv (`purchase`) ikkinchi. Bu Ads Manager'da sozlanadi.
+
+Railway o'zgaruvchilari:
+- `CRM_SECRET` — endpoint kaliti.
+- `CRM_CAPI_LIVE` — `1` bo'lsa Meta'ga haqiqiy yuboradi. Standart: dry-run (faqat jurnal).
+- `META_DATASET_ID`, `META_CAPI_TOKEN` — Dataset va CAPI tokeni.
+- `CRM_TEST_EVENT_CODE` — ixtiyoriy, Events Manager test kodi.
+
+## Instagram direct xabarlari
+
+- `GET/POST /api/instagram/webhook` — Meta webhook (tasdiqlash va xabarlar).
+- `GET /api/instagram/log` — so'nggi xabarlar (`CRM_SECRET` kerak).
+
+Railway o'zgaruvchilari:
+- `IG_VERIFY_TOKEN` — Meta webhook sozlamasidagi so'z.
+- `IG_ACCESS_TOKEN` — xabar va username uchun token. Bo'lmasa `META_ACCESS_TOKEN` ishlatiladi. Hisobotning `META_ACCESS_TOKEN` ini o'zgartirmang.
+- `IG_USER_ID` — Instagram akkauntning raqamli ID'si (avtomatik javob uchun).
+- `META_APP_SECRET` — webhook imzosini tekshirish.
+- `IG_AUTOREPLY` — `1` bo'lsa avtomatik javob yuboradi. Standart: o'chiq.
+- `IG_AUTOREPLY_TEXT` — javob matni (ixtiyoriy).
